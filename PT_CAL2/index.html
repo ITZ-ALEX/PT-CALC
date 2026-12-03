@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Vanguard — Free Fire Tournaments & Points Table</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&family=Oswald:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+  <!-- macOS Top Navigation Bar -->
+  <header class="mac-navbar">
+    <div class="mac-navbar-inner">
+      <div class="brand" onclick="renderTournaments()">
+        <span class="brand-mark" id="brandLogoContainer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+        </span>
+        <span>Vanguard</span>
+      </div>
+
+      <div class="nav-center-actions">
+        <div class="mac-search-wrap">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M10 18a7.952 7.952 0 0 0 4.897-1.688l4.396 4.395 1.414-1.414-4.395-4.396A7.952 7.952 0 0 0 18 10c0-4.411-3.589-8-8-8s-8 3.589-8 8 3.589 8 8 8zm0-14c3.309 0 6 2.691 6 6s-2.691 6-6 6-6-2.691-6-6 2.691-6 6-6z" />
+          </svg>
+          <input type="text" class="mac-search-input" id="searchInput" placeholder="Search tournaments…"
+            oninput="filterTournaments()">
+        </div>
+      </div>
+
+      <div class="nav-right-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          <span class="theme-icon" id="themeIcon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          </span>
+          <span class="theme-label" id="themeLabelText">Light</span>
+        </button>
+        <span class="count-badge" id="totalCountBadge">0 Tournaments</span>
+        <button class="btn btn-sm" onclick="openCreateModal()">+ Create</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- My Tournaments Section -->
+  <main>
+    <div class="tournaments-header">
+      <div class="tournaments-title-wrap">
+        <h1>My Tournaments</h1>
+        <p class="tournaments-subtitle">Free Fire tournament points calculation, slot lists & standings tables</p>
+      </div>
+    </div>
+
+    <div class="tournaments-container">
+      <div class="tournaments-grid" id="tournamentsGrid">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Action Button (+) in bottom right corner -->
+  <button class="fab-create" id="fabCreate" onclick="openCreateModal()" aria-label="Create Tournament">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span class="fab-tooltip">Create Tournament</span>
+  </button>
+
+  <!-- ==========================================================================
+     CREATE TOURNAMENT MODAL (Free Fire: 12 Teams / 12 Position Points)
+     ========================================================================== -->
+  <div class="overlay" id="overlayCreate">
+    <div class="mac-window wide">
+      <div class="win-titlebar">
+        <div class="win-title" id="createModalTitle">Create Tournament</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body">
+        <!-- STEP 1: Tournament Name, Kill Point & Position Points (12 Free Fire Positions) -->
+        <div id="createStep1">
+          <p class="section-label">Tournament Setup</p>
+          <p class="section-sub">Free Fire 12-team tournament rules and position scoring.</p>
+
+          <label class="field-label">Tournament Name *</label>
+          <input type="text" id="createName" placeholder="e.g. Free Fire Champions Cup" autofocus>
+
+          <label class="field-label" style="margin-top:16px;">
+            <span>Per Kill Point</span>
+            <span class="field-badge" id="killPointBadge">1 pt</span>
+          </label>
+          <div class="stepper-card">
+            <div class="stepper-info">
+              <span style="font-size:12.5px;color:var(--gray);">Points awarded per kill (1 to 10 pts)</span>
+            </div>
+            <div class="stepper-ctrl">
+              <button type="button" class="stepper-btn" onclick="stepKillPoint(-1)"
+                aria-label="Decrease kill point">&minus;</button>
+              <input type="number" class="stepper-input" id="killPointInput" min="1" max="10" value="1"
+                oninput="updateKillPoint(this.value)">
+              <button type="button" class="stepper-btn" onclick="stepKillPoint(1)"
+                aria-label="Increase kill point">+</button>
+            </div>
+          </div>
+
+          <div class="pp-header-row">
+            <label class="field-label" style="margin:0;">Position Points Adjustment (1st to 12th)</label>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="resetPositionPoints()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                style="margin-right:4px;">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              Reset Defaults
+            </button>
+          </div>
+          <p class="example" style="margin-top:2px;margin-bottom:8px;">
+            Defaults: 1st=12, 2nd=9, 3rd=8, 4th=7, 5th=6, 6th=5, 7th=4, 8th=3, 9th=2, 10th=1, 11th-12th=0. Tap +/&minus;
+            or type points directly.
+          </p>
+
+          <div class="pp-scroll-box" id="positionPointsList">
+            <!-- Populated dynamically (12 Free Fire positions) -->
+          </div>
+
+          <div class="error-msg" id="createStep1Error">Please enter a tournament name.</div>
+
+          <div class="modal-btn-row">
+            <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Cancel</button>
+            <button type="button" class="btn" onclick="goToStep2()">Continue to Teams &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Two Cards (Add Team & Entered Teams) -->
+        <div id="createStep2" style="display:none;">
+          <div class="two-card-switch">
+            <button type="button" class="card-tab-btn active" id="tabAddCard" onclick="switchTeamCard('add')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add Team</span>
+            </button>
+            <button type="button" class="card-tab-btn" id="tabEnteredCard" onclick="switchTeamCard('entered')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+              </svg>
+              <span>Entered Teams</span>
+              <span class="tab-badge" id="enteredBadge">0</span>
+            </button>
+          </div>
+
+          <!-- Card A: Add Team Card -->
+          <div id="cardAddView">
+            <p class="section-label" style="font-size:17px;">Add Team to Tournament</p>
+            <p class="section-sub" style="margin-bottom:14px;" id="addTeamLimitNotice">
+              Add between 1 and 12 teams. Input details and click Add Team.
+            </p>
+
+            <label class="field-label">1. Team Logo <span
+                style="font-weight:400;color:var(--gray);">(optional)</span></label>
+            <div class="logo-upload-wrap">
+              <div class="logo-preview-box" id="logoPreviewBox">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  style="color:var(--gray-light);">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+              </div>
+              <div class="upload-actions">
+                <input type="file" id="teamLogoFile" accept="image/*" style="display:none;"
+                  onchange="handleLogoUpload(event)">
+                <button type="button" class="btn btn-sm btn-secondary"
+                  onclick="document.getElementById('teamLogoFile').click()">Choose Logo…</button>
+                <button type="button" class="btn btn-sm btn-outline" id="btnRemoveLogo" style="display:none;"
+                  onclick="removeLogo()">Remove</button>
+              </div>
+            </div>
+
+            <label class="field-label">2. Team Name *</label>
+            <input type="text" id="teamNameInput" placeholder="e.g. TEAM WARRIORS">
+
+            <label class="field-label">3. Slot Number</label>
+            <select id="teamSlotSelect">
+              <!-- Populated dynamically with slots 1 to 12 -->
+            </select>
+
+            <div class="players-accordion" id="playersAccordion">
+              <div class="players-acc-header" onclick="togglePlayersAccordion()">
+                <span>4. Add Players (Optional &mdash; Max 7)</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
+              <div class="players-acc-body">
+                <input type="text" id="pInput1" placeholder="Player 1 name">
+                <input type="text" id="pInput2" placeholder="Player 2 name">
+                <input type="text" id="pInput3" placeholder="Player 3 name">
+                <input type="text" id="pInput4" placeholder="Player 4 name">
+                <input type="text" id="pInput5" placeholder="Player 5 name">
+                <input type="text" id="pInput6" placeholder="Player 6 name">
+                <input type="text" id="pInput7" placeholder="Player 7 name">
+              </div>
+            </div>
+
+            <div class="error-msg" id="addTeamError">Please enter a team name.</div>
+
+            <div style="display:flex;gap:10px;margin-top:16px;">
+              <button type="button" class="btn btn-secondary" style="flex:1;" id="btnAddTeam" onclick="handleAddTeam()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Team</span>
+              </button>
+            </div>
+
+            <div
+              style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;">
+              <button type="button" class="btn btn-outline" onclick="goToStep1()">&larr; Back to Rules</button>
+              <button type="button" class="btn" id="btnFinishCreate" onclick="handleFinishCreateTournament()">
+                Create Tournament
+              </button>
+            </div>
+          </div>
+
+          <!-- Card B: Entered Teams Card -->
+          <div id="cardEnteredView" style="display:none;">
+            <p class="section-label" style="font-size:17px;">Entered Teams</p>
+            <p class="section-sub" style="margin-bottom:14px;" id="enteredTeamsSummary">
+              0 teams added. You need at least 1 team to create the tournament.
+            </p>
+
+            <div class="entered-teams-list" id="enteredTeamsList">
+              <!-- Dynamic team items -->
+            </div>
+
+            <div
+              style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;">
+              <button type="button" class="btn btn-secondary" onclick="switchTeamCard('add')">+ Add Another
+                Team</button>
+              <button type="button" class="btn" onclick="handleFinishCreateTournament()">
+                Create Tournament
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     POINTS CALCULATION MODAL (COHESIVE MAC UI WITH MULTI-IMAGE ZOOM & MATCH SELECTION)
+     ========================================================================== -->
+  <div class="overlay" id="overlayCalculate">
+    <div class="mac-window wide">
+      <div class="win-titlebar">
+        <div class="win-title" id="calcModalTitle">Points Calculation</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body">
+        <!-- Match Selector & Controls Bar -->
+        <div class="calc-top-bar">
+          <div class="calc-match-selector-wrap">
+            <span class="calc-match-label">Match:</span>
+            <div class="match-pills" id="calcMatchPills">
+              <!-- Populated via JS: [ Match 1 ] [ Match 2 ] ... -->
+            </div>
+            <button type="button" class="btn-add-match" title="Add another match to this tournament"
+              onclick="addNewMatchToTournament()">
+              + New Match
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Segmented Tab Switcher: [ Enter Scores ] [ Entered Ranks ] -->
+        <div class="calc-tab-switch">
+          <button type="button" class="calc-tab-btn active" id="calcTabAdd" onclick="switchCalcTab('add')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Enter Scores (<span id="curMatchLabel">Match 1</span>)</span>
+          </button>
+          <button type="button" class="calc-tab-btn" id="calcTabEntered" onclick="switchCalcTab('entered')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            </svg>
+            <span>Entered Ranks (<span id="calcEnteredCount">0</span>/12)</span>
+          </button>
+        </div>
+
+        <!-- VIEW 1: [ Enter Scores ] Tab with Multi-Image Carousel, Zoom & Form -->
+        <div id="calcViewAdd">
+          <!-- Collapsible Screenshot Section (Dropdown - default open, saves screen space when collapsed) -->
+          <div class="calc-screenshot-section open" id="calcScreenshotSection">
+            <div class="calc-screenshot-header" onclick="toggleScreenshotSection()" id="calcScreenshotHeader">
+              <div class="calc-screenshot-header-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+                <span>Screenshots</span>
+                <span class="calc-screenshot-badge" id="screenshotHeaderBadge">None</span>
+              </div>
+              <div class="calc-screenshot-header-right">
+                <span class="calc-screenshot-hint" id="screenshotToggleHint">Collapse</span>
+                <div class="calc-screenshot-chevron">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="calc-screenshot-body" id="calcScreenshotBody">
+              <!-- Multi-Image Carousel Bar -->
+              <input type="file" id="screenshotFileInput" accept="image/*" multiple style="display:none;"
+                onchange="handleScreenshotUpload(event)">
+              <div class="calc-carousel-bar">
+                <div class="carousel-nav-group">
+                  <button type="button" class="carousel-nav-btn" id="btnPrevImage" onclick="navigateImage(-1)">‹
+                    Prev</button>
+                  <div class="carousel-mid-info">
+                    <span id="imgCounterText">None</span>
+                  </div>
+                  <button type="button" class="carousel-nav-btn" id="btnNextImage" onclick="navigateImage(1)">Next
+                    ›</button>
+                </div>
+
+                <div class="carousel-action-group">
+                  <button type="button" class="carousel-nav-btn"
+                    onclick="document.getElementById('screenshotFileInput').click()">
+                    + Upload
+                  </button>
+                  <button type="button" class="carousel-nav-btn" id="btnDeleteImage"
+                    style="color:var(--accent-red);display:none;" onclick="deleteCurrentScreenshot()"
+                    title="Remove current screenshot">
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <!-- Screenshot Image Viewport with Independent Zoom Memory and Wheel/Touch Scroll -->
+              <div class="calc-image-container" id="calcImageContainer">
+                <div class="calc-image-viewport" id="calcImageViewport" onmousedown="startDragScreenshot(event)">
+                  <div class="calc-image-placeholder" id="calcImagePlaceholder"
+                    onclick="document.getElementById('screenshotFileInput').click()">
+                    <div class="calc-placeholder-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="M21 15l-5-5L5 21" />
+                      </svg>
+                    </div>
+                    <span style="font-size:12.5px;font-weight:600;">Click to upload match end-screen
+                      screenshot(s)</span>
+                    <p style="font-size:11px;opacity:0.8;margin-top:2px;">Scroll wheel or drag to move &bull; Zoom
+                      controls below</p>
+                  </div>
+                  <img id="calcScreenshotImg" src="" style="display:none;" alt="Game Screenshot" draggable="false">
+                </div>
+
+                <!-- Floating Zoom Controls -->
+                <div class="calc-zoom-bar">
+                  <button type="button" class="zoom-btn" title="Zoom In" onclick="zoomScreenshot(0.25)">+</button>
+                  <button type="button" class="zoom-btn" title="Zoom Out"
+                    onclick="zoomScreenshot(-0.25)">&minus;</button>
+                  <button type="button" class="zoom-btn" title="Reset Zoom" onclick="resetZoomScreenshot()"><svg
+                      width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polyline points="1 4 1 10 7 10" />
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                    </svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Slot Select (Top) & Registered Teams Dropdown (Below) -->
+          <div class="calc-team-select-card">
+            <!-- Quick Slot Selector Pills at Top -->
+            <div class="calc-quick-slot-wrap" style="margin-top:0;padding-top:0;border-top:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+                <span class="calc-quick-slot-label" style="margin-bottom:0;">Quick Slot Select</span>
+                <span class="field-badge" id="calcSlotBadge">Slot 1</span>
+              </div>
+              <div class="calc-quick-slots" id="calcQuickSlotsBar">
+                <!-- Populated via JS: Slot 1 to Slot 12 pills -->
+              </div>
+            </div>
+
+            <!-- Selected Team Card (Direct Slot Selection without dropdown) -->
+            <div class="calc-active-team-banner" id="calcActiveTeamBanner">
+              <!-- Populated dynamically via JS: Slot Number, Team Name, Logo, Status -->
+            </div>
+
+            <!-- Hidden input for backwards compatibility -->
+            <input type="hidden" id="calcTeamSearchInput" value="">
+          </div>
+
+          <!-- Row with Kills & Typable Finish Position -->
+          <div class="calc-row-dual">
+            <div class="calc-field-group">
+              <label class="field-label" style="margin-top:0;">Team Kills</label>
+              <input type="number" class="calc-input-inline" id="calcKillsInput" min="0" max="99" placeholder="0"
+                oninput="handleCalcKillsChange(event)">
+            </div>
+            <div class="calc-field-group">
+              <label class="field-label" style="margin-top:0;">
+                <span class="calc-pos-label-text">Finish Position (1-12)</span>
+                <span class="field-badge" id="calcPositionPtsBadge">0 pts</span>
+              </label>
+              <div class="calc-pos-input-wrap">
+                <input type="number" class="calc-input-inline" id="calcPositionInput" min="1" max="12"
+                  placeholder="Position (1-12)" oninput="handleCalcPositionInput(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline Warning if Position is already taken by another team -->
+          <div class="pos-conflict-hint" id="calcPosConflictHint" style="display:none;"></div>
+
+          <!-- Quick Untaken Position Pills for Instant Touch Selection -->
+          <div class="calc-pos-quick-bar" id="calcPosQuickBar">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Registered Players Collapsible Dropdown -->
+          <div class="calc-players-box" id="calcPlayersBox">
+            <div class="calc-players-header" onclick="toggleCalcPlayersBox()">
+              <span id="calcPlayersHeaderTitle">Registered Players</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
+            <div class="calc-players-content" id="calcPlayersContent">
+              <div class="player-chips-list" id="calcPlayerChipsList">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Actions Row: Add new team (left) and Next Team (right) -->
+          <div class="calc-bottom-actions">
+            <button type="button" class="calc-link-btn" onclick="promptAddNewTeamInCalc()">+ Add unlisted team</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="btn btn-secondary" id="btnCalcPrev" onclick="handleCalcPrevTeam()" disabled>‹
+                Prev</button>
+              <button type="button" class="btn" id="btnCalcNext" onclick="handleCalcNextTeam()">
+                <span>Next Team</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: [ Entered Ranks ] Tab -->
+        <div id="calcViewEntered" class="calc-entered-container">
+          <div style="margin-bottom:12px;">
+            <span style="font-size:15px;font-weight:700;color:var(--ink);" id="enteredListTitle">Match Standings</span>
+            <span style="font-size:12.5px;color:var(--gray);margin-left:6px;" id="enteredListSub">Sorted by finish
+              position</span>
+          </div>
+
+          <div class="calc-entered-table-wrap">
+            <table class="calc-table">
+              <thead>
+                <tr>
+                  <th style="width:45px;text-align:center;">#</th>
+                  <th>Team Name</th>
+                  <th style="text-align:center;width:70px;">Pos</th>
+                  <th style="text-align:center;width:70px;">Kills</th>
+                  <th style="text-align:center;width:70px;">PP</th>
+                  <th style="text-align:center;width:80px;">Total</th>
+                  <th style="text-align:center;width:45px;"></th>
+                </tr>
+              </thead>
+              <tbody id="calcEnteredTableBody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="switchCalcTab('add')">&larr; Back to Enter
+              Scores</button>
+            <div style="display:flex;gap:10px;">
+              <button type="button" class="btn" onclick="openTablesForCurrent()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  style="margin-right:4px;">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+                Generate Points Table &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     TABLES MODAL (Standings / Points Table View with Match Selector)
+     ========================================================================== -->
+  <div class="overlay" id="overlayTables">
+    <div class="mac-window wide">
+      <div class="win-titlebar">
+        <div class="win-title" id="tablesModalTitle">Tournament Standings</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body">
+        <div style="margin-bottom:12px;">
+          <p class="section-label" id="tablesHeading" style="margin:0 0 4px 0;">Tournament Standings</p>
+          <p class="section-sub" id="tablesSub" style="margin:0;">Cumulative scores across all matches</p>
+        </div>
+
+        <div
+          style="display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:14px;background:var(--bg-inset);padding:12px 14px;border-radius:10px;border:1px solid var(--border-subtle);align-items:center;">
+          <div class="form-group" style="margin:0;">
+            <label for="tablesMatchFilter"
+              style="font-size:12px;font-weight:700;color:var(--ink-secondary);margin-bottom:4px;display:block;">Standings
+              View</label>
+            <select id="tablesMatchFilter" style="width:100%;font-size:13px;padding:8px 10px;"
+              onchange="handleTablesFilterChange(this.value)">
+              <!-- Populated via JS: Overall Standings, Match 1, Match 2... -->
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="tablesDayInput"
+              style="font-size:12px;font-weight:700;color:var(--ink-secondary);margin-bottom:4px;display:block;">Day /
+              Subtitle</label>
+            <input type="text" id="tablesDayInput" placeholder="e.g. DAY 1, FINALS" value="DAY 1"
+              style="font-size:13px;padding:8px 12px;font-weight:600;text-transform:uppercase;">
+          </div>
+        </div>
+
+        <div class="calc-table-wrap" style="max-height:380px;">
+          <table class="calc-table">
+            <thead>
+              <tr>
+                <th style="width:55px;text-align:center;">#</th>
+                <th>Team Name</th>
+                <th style="text-align:center;width:75px;">Booyah</th>
+                <th style="text-align:center;width:75px;">PP</th>
+                <th style="text-align:center;width:75px;">Kills</th>
+                <th style="text-align:center;width:85px;">Total</th>
+              </tr>
+            </thead>
+            <tbody id="standingsTableBody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="modal-btn-row" style="justify-content:space-between;margin-top:16px;">
+          <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn btn-outline" onclick="openCalculateForCurrent()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="margin-right:5px;">
+                <rect x="4" y="2" width="16" height="20" rx="2" />
+                <line x1="8" y1="6" x2="16" y2="6" />
+                <line x1="16" y1="14" x2="16" y2="18" />
+              </svg>
+              Calculate / Edit Matches
+            </button>
+            <button type="button" class="btn" onclick="openPointsStudioModal(activeTournamentId)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="margin-right:5px;">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+              Generate Points Table PNG &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     BONUS / PENALTY MODAL (Deduct or Add Points to Teams per Match)
+     ========================================================================== -->
+  <div class="overlay" id="overlayBonusPenalty">
+    <div class="mac-window wide bp-window">
+      <div class="win-titlebar">
+        <div class="win-title" id="bpModalTitle">Bonus &amp; Penalty Management</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body">
+        <!-- Team Selector Carousel / Quick Bar -->
+        <div class="bp-team-select-wrap">
+          <div class="bp-team-select-head">
+            <span class="field-label" style="margin:0;">Select Team</span>
+            <span class="field-badge" id="bpTeamBadge">Slot 1</span>
+          </div>
+          <div class="bp-team-pills" id="bpTeamPillsBar">
+            <!-- Populated via JS: Team cards/pills with slot and name -->
+          </div>
+        </div>
+
+        <!-- Selected Team Profile & Stat Summary Card -->
+        <div class="bp-detail-card" id="bpDetailCard">
+          <div class="bp-team-head-row">
+            <div class="bp-team-info-group">
+              <div class="bp-avatar-box" id="bpTeamAvatar">1</div>
+              <div class="bp-name-group">
+                <h3 class="bp-team-heading" id="bpTeamTitle">Team 1</h3>
+                <span class="bp-team-subinfo" id="bpTeamSubtitle">Slot 01</span>
+              </div>
+            </div>
+            <div class="bp-net-status" id="bpTeamNetStatus">
+              <span class="bp-net-val" id="bpNetAdjustVal">+0 pts</span>
+              <span class="bp-net-label">Net Adjusted</span>
+            </div>
+          </div>
+
+          <!-- Compact View-Only Stat Chips (PP, KP, TP, MP, WIN, Slot) -->
+          <div class="bp-stat-chips-row">
+            <div class="bp-stat-chip">
+              <span class="bp-chip-label">PP</span>
+              <span class="bp-chip-val" id="bpStatPP">0</span>
+            </div>
+            <div class="bp-stat-chip">
+              <span class="bp-chip-label">KP</span>
+              <span class="bp-chip-val" id="bpStatKP">0</span>
+            </div>
+            <div class="bp-stat-chip highlight">
+              <span class="bp-chip-label">TP</span>
+              <span class="bp-chip-val" id="bpStatTP">0</span>
+            </div>
+            <div class="bp-stat-chip">
+              <span class="bp-chip-label">MP</span>
+              <span class="bp-chip-val" id="bpStatMP">0</span>
+            </div>
+            <div class="bp-stat-chip">
+              <span class="bp-chip-label">WIN</span>
+              <span class="bp-chip-val" id="bpStatWIN">0</span>
+            </div>
+            <div class="bp-stat-chip">
+              <span class="bp-chip-label">Slot</span>
+              <span class="bp-chip-val" id="bpStatSlot">1</span>
+            </div>
+          </div>
+
+          <!-- 2 Action Buttons: Add bonus points & Add penalty points -->
+          <div class="bp-action-btns-row">
+            <button type="button" class="btn-bp-entry btn-bp-bonus" onclick="openAddBPEntryPopup('bonus')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add bonus points</span>
+            </button>
+            <button type="button" class="btn-bp-entry btn-bp-penalty" onclick="openAddBPEntryPopup('penalty')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add penalty points</span>
+            </button>
+          </div>
+
+          <!-- Applied Bonus & Penalty Chips (Green & Red with Reason and Match #) -->
+          <div class="bp-adjustments-container">
+            <span class="bp-container-title">Applied Points</span>
+            <div class="bp-adjustments-list" id="bpAdjustmentsList">
+              <!-- Populated dynamically via JS: Green +X M01 / Reason, Red -Y M01 / Reason -->
+            </div>
+          </div>
+
+          <!-- Bottom Section: Match Breakdown (Each match part is different) -->
+          <div class="bp-breakdown-section">
+            <div class="bp-breakdown-header">
+              <span class="bp-container-title">Edit match / Standings breakdown</span>
+              <span class="bp-container-subtitle">Points &amp; ranks across all played matches</span>
+            </div>
+            <div class="bp-matches-grid" id="bpMatchesGrid">
+              <!-- Populated dynamically via JS: Match 01 card with #Rank, Kills, Points, etc. -->
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-btn-row" style="margin-top:20px;justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     BONUS / PENALTY ENTRY POPUP MODAL
+     ========================================================================== -->
+  <div class="overlay" id="overlayBPEntryModal" style="z-index: 200;">
+    <div class="mac-window bp-popup-window" style="max-width: 480px; width: 92%;">
+      <div class="win-titlebar">
+        <div class="win-title" id="bpPopupModalTitle">Add Bonus Points</div>
+        <button type="button" class="win-close-btn" onclick="closeAddBPEntryPopup()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body">
+        <!-- Team Identity Header in Popup -->
+        <div class="bp-popup-team-banner">
+          <div class="bp-popup-avatar-box" id="bpPopupTeamAvatar">1</div>
+          <div class="bp-popup-name-group">
+            <span class="bp-popup-team-title" id="bpPopupTeamName">Team 1</span>
+            <span class="bp-popup-team-subtitle" id="bpPopupTeamSlot">Slot 01</span>
+          </div>
+          <div class="bp-popup-type-pill bonus" id="bpPopupTypePill">+ BONUS</div>
+        </div>
+
+        <form id="bpEntryPopupForm" onsubmit="event.preventDefault(); submitBPEntry();">
+          <!-- Deduction / Addition Category Selector (PP vs Kills) -->
+          <div class="form-group" style="margin-top:14px;">
+            <label class="field-label">Deduct / Add Points From</label>
+            <div class="bp-popup-cat-grid">
+              <button type="button" class="bp-popup-cat-btn active" id="bpPopupCatPP"
+                onclick="setBPPopupCategory('pp')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                <span>Placement Point (PP)</span>
+              </button>
+              <button type="button" class="bp-popup-cat-btn" id="bpPopupCatKills" onclick="setBPPopupCategory('kills')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="22" y1="12" x2="18" y2="12" />
+                  <line x1="6" y1="12" x2="2" y2="12" />
+                  <line x1="12" y1="6" x2="12" y2="2" />
+                  <line x1="12" y1="22" x2="12" y2="18" />
+                </svg>
+                <span>Kills (KP)</span>
+              </button>
+            </div>
+            <!-- Hidden input to store chosen category -->
+            <input type="hidden" id="bpInputCategory" value="pp">
+          </div>
+
+          <!-- Points Amount and Match Selection Row -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;">
+            <div class="form-group" style="margin:0;">
+              <label class="field-label">Points Amount *</label>
+              <input type="number" id="bpInputPoints" min="1" max="500" value="5" placeholder="5" required>
+            </div>
+
+            <div class="form-group" style="margin:0;">
+              <label class="field-label">In Which Match *</label>
+              <select id="bpInputMatch" required>
+                <!-- Populated dynamically with tournament matches -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Reason -->
+          <div class="form-group" style="margin-top:14px;">
+            <label class="field-label">Reason *</label>
+            <input type="text" id="bpInputReason" placeholder="e.g. Late room join, rule violation, tie-breaker bonus"
+              required autocomplete="off">
+          </div>
+
+          <div class="modal-btn-row" style="margin-top:20px; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAddBPEntryPopup()">Cancel</button>
+            <button type="submit" class="btn" id="bpPopupSubmitBtn">Confirm Bonus Points</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     SLOT LIST STUDIO MODAL (2-Stage: Select Design -> Customize & Export PNG)
+     ========================================================================== -->
+  <div class="overlay" id="overlaySlotList" style="z-index: 210;">
+    <div class="mac-window wide ps-window" style="max-width: 1040px; width: 96%;">
+      <div class="win-titlebar">
+        <div class="win-title" id="slotListModalTitle">Slot List Studio</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body" style="max-height: calc(86vh - 65px); overflow-y: auto;">
+
+        <!-- STAGE 1: CHOOSE SLOT LIST DESIGN -->
+        <div id="slotStage1">
+          <div class="ps-stage1-banner">
+            <div class="ps-stage1-badge">STEP 1 OF 2</div>
+            <h3 class="ps-stage1-title">Choose a Slot List Design</h3>
+            <p class="ps-stage1-desc">Select a visual design template for your tournament slot list. After choosing a
+              design, you can upload logos, customize stage/day headings, and add social media handles.</p>
+          </div>
+
+          <div class="ps-templates-grid" id="slotTemplatesGrid">
+            <!-- Slot design cards are rendered dynamically from slot-designs.js -->
+          </div>
+
+          <div class="modal-btn-row" style="margin-top:22px; justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+          </div>
+        </div>
+
+        <!-- STAGE 2: CUSTOMIZE LOGOS, HEADINGS, ROSTER & SOCIALS -->
+        <div id="slotStage2" style="display:none;">
+          <div class="ps-stage2-topbar">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="goToSlotStudioStage(1)">
+              &larr; Back to Designs
+            </button>
+          </div>
+
+          <!-- Section 1: Header & Tournament Logos -->
+          <div class="ps-section">
+            <div class="ps-section-header">
+              <span class="ps-step-num">1</span>
+              <div>
+                <h4 class="ps-section-title">Header &amp; Tournament Logos</h4>
+                <p class="ps-section-desc">Upload corner clan/sponsor logos and the central championship tournament
+                  crest</p>
+              </div>
+            </div>
+
+            <div class="ps-header-board">
+              <div class="ps-header-board-topline">
+                <span class="ps-board-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                  BROADCAST HEADER BANNER
+                </span>
+                <span class="ps-board-subtext">Drag &amp; drop or click to upload brand logos</span>
+              </div>
+
+              <div class="ps-logos-visualizer-grid">
+                <!-- Left Corner Logo -->
+                <div class="ps-logo-card corner" id="slotLeftLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-LEFT</span>
+                    <span class="ps-slot-role-tag">Clan / Sponsor</span>
+                  </div>
+                  <div class="ps-logo-dropzone" id="slotLeftLogoDropzone"
+                    onclick="document.getElementById('slotLeftLogoInput').click()">
+                    <div class="ps-logo-preview" id="slotLeftLogoPreview"></div>
+                    <input type="file" id="slotLeftLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioLeftLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="slotBtnRemoveLeftLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioLeftLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Center Tournament Crest -->
+                <div class="ps-logo-card center-card" id="slotTournLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-CENTER</span>
+                    <span class="ps-slot-role-tag">Tournament Crest</span>
+                  </div>
+                  <div class="ps-logo-dropzone prominent" id="slotTournLogoDropzone"
+                    onclick="document.getElementById('slotTournLogoInput').click()">
+                    <div class="ps-logo-preview" id="slotTournLogoPreview"></div>
+                    <input type="file" id="slotTournLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioTournLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="slotBtnRemoveTournLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioTournLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Corner Logo -->
+                <div class="ps-logo-card corner" id="slotRightLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-RIGHT</span>
+                    <span class="ps-slot-role-tag">Clan / Sponsor</span>
+                  </div>
+                  <div class="ps-logo-dropzone" id="slotRightLogoDropzone"
+                    onclick="document.getElementById('slotRightLogoInput').click()">
+                    <div class="ps-logo-preview" id="slotRightLogoPreview"></div>
+                    <input type="file" id="slotRightLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioRightLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="slotBtnRemoveRightLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioRightLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Stage Name, Day & Team Roster -->
+          <div class="ps-section">
+            <div class="ps-section-header">
+              <span class="ps-step-num">2</span>
+              <div>
+                <h4 class="ps-section-title" id="slotListHeading">Stage Headings &amp; Team Slot Roster</h4>
+                <p class="ps-section-desc">Customize the stage/day titles and review assigned Free Fire team slots</p>
+              </div>
+            </div>
+
+            <div class="ps-headings-grid" style="margin-bottom:14px;">
+              <div class="form-group" style="margin:0;">
+                <label class="field-label" for="slotDayInput">Day / Sub Heading</label>
+                <input type="text" id="slotDayInput" placeholder="e.g. DAY 1, DAY 2" value="DAY 1"
+                  style="text-transform:uppercase;">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="field-label" for="slotStageInput">Stage Name (Main Heading)</label>
+                <input type="text" id="slotStageInput" placeholder="e.g. GRAND FINALS, SEMI FINALS" value="GRAND FINALS"
+                  style="text-transform:uppercase; font-weight:800;">
+              </div>
+            </div>
+
+            <div class="entered-teams-list" id="slotRosterList" style="max-height:260px;">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Section 3: Social Media Handles -->
+          <div class="ps-section">
+            <div class="ps-section-header">
+              <span class="ps-step-num">3</span>
+              <div>
+                <h4 class="ps-section-title">Social Media Handles (Footer)</h4>
+                <p class="ps-section-desc">Add up to 3 platform handles. Leave blank if not needed; only filled
+                  platforms will appear with icons at the bottom.</p>
+              </div>
+            </div>
+
+            <div class="ps-social-grid">
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>Instagram</span>
+                </div>
+                <input type="text" id="slotSocialInstagram" placeholder="e.g. VanguardEsports">
+              </div>
+
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff0000" stroke-width="2">
+                    <path
+                      d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor" />
+                  </svg>
+                  <span>YouTube</span>
+                </div>
+                <input type="text" id="slotSocialYoutube" placeholder="e.g. Vanguardesports">
+              </div>
+
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5865f2" stroke-width="2">
+                    <path
+                      d="M18 6h0c-1.5-.7-3.1-1.2-4.8-1.5-.2.4-.4.8-.6 1.3-1.8-.3-3.6-.3-5.3 0-.2-.5-.4-.9-.6-1.3-1.7.3-3.3.8-4.8 1.5C.3 11.4-.4 16.7.2 21.9c1.9 1.4 3.7 2.3 5.5 2.8.5-.6.9-1.3 1.2-2-1-.4-1.9-.9-2.7-1.5.2-.2.5-.3.7-.5 3.5 1.6 7.4 1.6 10.9 0 .2.2.5.3.7.5-.8.6-1.7 1.1-2.7 1.5.4.7.8 1.4 1.2 2 1.8-.6 3.6-1.4 5.5-2.8.6-5.6-.2-10.9-1.7-15.9z" />
+                  </svg>
+                  <span>Discord</span>
+                </div>
+                <input type="text" id="slotSocialDiscord" placeholder="e.g. vanguard_esports">
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-btn-row"
+            style="margin-top:20px; justify-content:space-between; border-top:1px solid var(--line-light); padding-top:16px;">
+            <button type="button" class="btn btn-secondary" onclick="goToSlotStudioStage(1)">&larr; Back to Designs</button>
+            <button type="button" class="btn btn-primary" onclick="generateSlotListGraphic()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                style="margin-right:4px;">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Generate Slot List PNG &rarr;
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     DELETE CONFIRMATION MODAL
+     ========================================================================== -->
+  <div class="overlay" id="overlayDelete">
+    <div class="mac-window" style="max-width:440px;">
+      <div class="win-titlebar">
+        <div class="win-title">Delete Tournament</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body" style="text-align:center;">
+        <div
+          style="width:50px;height:50px;border-radius:50%;background:#fef0ef;color:var(--accent-red);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6" />
+          </svg>
+        </div>
+        <p class="section-label" style="font-size:18px;">Delete Tournament?</p>
+        <p class="section-sub" style="margin-bottom:20px;">
+          Are you sure you want to delete <strong id="deleteTournamentName"></strong>? All teams, matches, and point
+          calculations will be removed from your cookies.
+        </p>
+
+        <div class="modal-btn-row" style="justify-content:center;">
+          <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Cancel</button>
+          <button type="button" class="btn btn-danger" onclick="confirmDeleteTournament()">Delete Permanently</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     TOURNAMENT QUICK ACTIONS MODAL (Opens when clicking any Tournament Card)
+     ========================================================================== -->
+  <div class="overlay" id="overlayTournamentQuickActions">
+    <div class="mac-window tqa-window" style="max-width: 540px; width: 92%;">
+      <div class="win-titlebar">
+        <div class="win-title" id="tqaTournamentTitle">Tournament Quick Actions</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body">
+        <div class="tqa-header-banner">
+          <div class="tqa-badge" id="tqaGameBadge">FREE FIRE</div>
+          <h3 class="tqa-name" id="tqaTournamentName">Tournament Name</h3>
+          <span class="tqa-sub" id="tqaTournamentSub">Select an action to proceed</span>
+        </div>
+
+        <div class="tqa-actions-grid">
+          <button type="button" class="tqa-tile highlight" onclick="tqaAction('tables')">
+            <div class="tqa-tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20V10" />
+                <path d="M18 20V4" />
+                <path d="M6 20v-4" />
+              </svg>
+            </div>
+            <div class="tqa-tile-text">
+              <span class="tqa-tile-title">Points Table &amp; Graphic</span>
+              <span class="tqa-tile-desc">Choose designs, customize logos &amp; export PNG</span>
+            </div>
+          </button>
+
+          <button type="button" class="tqa-tile" onclick="tqaAction('calculate')">
+            <div class="tqa-tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2" />
+                <line x1="8" y1="6" x2="16" y2="6" />
+                <line x1="16" y1="14" x2="16" y2="18" />
+                <path d="M16 10h.01" />
+                <path d="M12 10h.01" />
+                <path d="M8 10h.01" />
+                <path d="M12 14h.01" />
+                <path d="M8 14h.01" />
+                <path d="M12 18h.01" />
+                <path d="M8 18h.01" />
+              </svg>
+            </div>
+            <div class="tqa-tile-text">
+              <span class="tqa-tile-title">Calculate Points</span>
+              <span class="tqa-tile-desc">Lobby screenshot extraction &amp; match scoring</span>
+            </div>
+          </button>
+
+          <button type="button" class="tqa-tile" onclick="tqaAction('bonus')">
+            <div class="tqa-tile-icon" style="color:#10b981;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+              </svg>
+            </div>
+            <div class="tqa-tile-text">
+              <span class="tqa-tile-title">Bonus / Penalty</span>
+              <span class="tqa-tile-desc">Add bonus points or apply rule deductions</span>
+            </div>
+          </button>
+
+          <button type="button" class="tqa-tile" onclick="tqaAction('slot')">
+            <div class="tqa-tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+              </svg>
+            </div>
+            <div class="tqa-tile-text">
+              <span class="tqa-tile-title">Slot List Roster</span>
+              <span class="tqa-tile-desc">View team slot assignments &amp; PNG graphic</span>
+            </div>
+          </button>
+
+          <button type="button" class="tqa-tile" onclick="tqaAction('edit')">
+            <div class="tqa-tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            </div>
+            <div class="tqa-tile-text">
+              <span class="tqa-tile-title">Edit Tournament</span>
+              <span class="tqa-tile-desc">Update settings, scoring points, or team names</span>
+            </div>
+          </button>
+
+          <button type="button" class="tqa-tile danger" onclick="tqaAction('delete')">
+            <div class="tqa-tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+            </div>
+            <div class="tqa-tile-text">
+              <span class="tqa-tile-title">Delete Tournament</span>
+              <span class="tqa-tile-desc">Permanently remove this tournament</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="modal-btn-row" style="margin-top:20px; justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     POINTS TABLE GRAPHIC STUDIO MODAL (2-Stage: Select Design -> Customize Data)
+     ========================================================================== -->
+  <div class="overlay" id="overlayPointsStudio" style="z-index: 210;">
+    <div class="mac-window wide ps-window" style="max-width: 1040px; width: 96%;">
+      <div class="win-titlebar">
+        <div class="win-title" id="psModalTitle">Points Table Graphic Studio</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body" style="max-height: calc(86vh - 65px); overflow-y: auto;">
+
+        <!-- STAGE 1: CHOOSE POINTS TABLE DESIGN (Preview with Mockup Data) -->
+        <div id="psStage1">
+          <div class="ps-stage1-banner">
+            <div class="ps-stage1-badge">STEP 1 OF 2</div>
+            <h3 class="ps-stage1-title">Choose a Points Table Design</h3>
+            <p class="ps-stage1-desc">Select a visual design template for your tournament standings. After choosing a
+              design, you will upload logos, set headings, and add social media handles.</p>
+          </div>
+
+          <div class="ps-scroll-hint-bar">
+            <span>⇄ Swipe or scroll horizontally to choose designs</span>
+          </div>
+
+          <div class="ps-templates-grid" id="psTemplatesGrid">
+            <!-- Design cards are rendered dynamically from designs.js -->
+          </div>
+
+          <div class="modal-btn-row" style="margin-top:22px; justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+          </div>
+        </div>
+
+        <!-- STAGE 2: CUSTOMIZE LOGOS, HEADINGS, AND SOCIAL DATA -->
+        <div id="psStage2" style="display:none;">
+          <!-- Top breadcrumb / navigation bar -->
+          <div class="ps-stage2-topbar">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="goToStudioStage(1)">
+              &larr; Back to Designs
+            </button>
+          </div>
+
+          <!-- Section 1: Header & Tournament Logos -->
+          <div class="ps-section">
+            <div class="ps-section-header">
+              <span class="ps-step-num">1</span>
+              <div>
+                <h4 class="ps-section-title">Header &amp; Tournament Logos</h4>
+                <p class="ps-section-desc">Upload corner clan/sponsor logos and the central championship tournament
+                  crest</p>
+              </div>
+            </div>
+
+            <!-- Esports Broadcast Header Visualizer Board -->
+            <div class="ps-header-board">
+              <div class="ps-header-board-topline">
+                <span class="ps-board-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                  BROADCAST HEADER BANNER
+                </span>
+                <span class="ps-board-subtext">Drag &amp; drop or click to upload brand logos</span>
+              </div>
+
+              <div class="ps-logos-visualizer-grid">
+                <!-- Left Corner Logo -->
+                <div class="ps-logo-card corner" id="psLeftLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-LEFT</span>
+                    <span class="ps-slot-role-tag">Clan / Sponsor</span>
+                  </div>
+                  <div class="ps-logo-dropzone" id="psLeftLogoDropzone"
+                    onclick="document.getElementById('psLeftLogoInput').click()">
+                    <div class="ps-logo-preview" id="psLeftLogoPreview">
+                      <div class="ps-dropzone-empty">
+                        <div class="ps-dropzone-icon">
+                          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                          </svg>
+                        </div>
+                        <span class="ps-dropzone-text">Upload Left Logo</span>
+                        <span class="ps-dropzone-hint">PNG / JPG (Square)</span>
+                      </div>
+                    </div>
+                    <input type="file" id="psLeftLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioLeftLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="psBtnRemoveLeftLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioLeftLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Center Tournament Crest (Normal Color) -->
+                <div class="ps-logo-card center-card" id="psTournLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-CENTER</span>
+                    <span class="ps-slot-role-tag">Tournament Crest</span>
+                  </div>
+                  <div class="ps-logo-dropzone prominent" id="psTournLogoDropzone"
+                    onclick="document.getElementById('psTournLogoInput').click()">
+                    <div class="ps-logo-preview" id="psTournLogoPreview">
+                      <div class="ps-dropzone-empty">
+                        <div class="ps-dropzone-icon">
+                          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8">
+                            <polygon
+                              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                          </svg>
+                        </div>
+                        <span class="ps-dropzone-text">Upload Tournament Crest</span>
+                        <span class="ps-dropzone-hint">Centerpiece (Transparent PNG recommended)</span>
+                      </div>
+                    </div>
+                    <input type="file" id="psTournLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioTournLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="psBtnRemoveTournLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioTournLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Corner Logo -->
+                <div class="ps-logo-card corner" id="psRightLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-RIGHT</span>
+                    <span class="ps-slot-role-tag">Clan / Sponsor</span>
+                  </div>
+                  <div class="ps-logo-dropzone" id="psRightLogoDropzone"
+                    onclick="document.getElementById('psRightLogoInput').click()">
+                    <div class="ps-logo-preview" id="psRightLogoPreview">
+                      <div class="ps-dropzone-empty">
+                        <div class="ps-dropzone-icon">
+                          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                          </svg>
+                        </div>
+                        <span class="ps-dropzone-text">Upload Right Logo</span>
+                        <span class="ps-dropzone-hint">PNG / JPG (Square)</span>
+                      </div>
+                    </div>
+                    <input type="file" id="psRightLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioRightLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="psBtnRemoveRightLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioRightLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Standings Scope & Headings -->
+          <div class="ps-section">
+            <div class="ps-section-header">
+              <span class="ps-step-num">2</span>
+              <div>
+                <h4 class="ps-section-title">Standings Scope &amp; Headings</h4>
+                <p class="ps-section-desc">Choose which match to display and customize the headline text (centered on
+                  graphic)</p>
+              </div>
+            </div>
+
+            <div class="ps-headings-grid">
+              <div class="form-group" style="margin:0;">
+                <label class="field-label">Which Standings / Match to Render</label>
+                <select id="psMatchScopeSelect" onchange="handleStudioScopeChange(this.value)">
+                  <!-- Populated via JS: Overall Standings, Match 1, Match 2... -->
+                </select>
+              </div>
+
+              <div class="form-group" style="margin:0;">
+                <label class="field-label">Sub Heading (Centered above main title)</label>
+                <input type="text" id="psSubHeadingInput" placeholder="e.g. DAY 1, SEMI FINALS" value="DAY 1"
+                  style="text-transform:uppercase;">
+              </div>
+
+              <div class="form-group" style="margin:0; grid-column:1 / -1;">
+                <label class="field-label">Main Heading (Centered Big Impact Title)</label>
+                <input type="text" id="psMainHeadingInput" placeholder="e.g. OVERALL STANDINGS"
+                  value="OVERALL STANDINGS" style="text-transform:uppercase; font-weight:800;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Social Media Handles -->
+          <div class="ps-section">
+            <div class="ps-section-header">
+              <span class="ps-step-num">3</span>
+              <div>
+                <h4 class="ps-section-title">Social Media Handles (Footer)</h4>
+                <p class="ps-section-desc">Add up to 3 platform handles. Leave blank if not needed; only filled
+                  platforms will appear with icons at the bottom.</p>
+              </div>
+            </div>
+
+            <div class="ps-social-grid">
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>Instagram</span>
+                </div>
+                <input type="text" id="psSocialInstagram" placeholder="e.g. vanguardesportz">
+              </div>
+
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff0000" stroke-width="2">
+                    <path
+                      d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor" />
+                  </svg>
+                  <span>YouTube</span>
+                </div>
+                <input type="text" id="psSocialYoutube" placeholder="e.g. vanguardesportz">
+              </div>
+
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5865f2" stroke-width="2">
+                    <path
+                      d="M18 6h0c-1.5-.7-3.1-1.2-4.8-1.5-.2.4-.4.8-.6 1.3-1.8-.3-3.6-.3-5.3 0-.2-.5-.4-.9-.6-1.3-1.7.3-3.3.8-4.8 1.5C.3 11.4-.4 16.7.2 21.9c1.9 1.4 3.7 2.3 5.5 2.8.5-.6.9-1.3 1.2-2-1-.4-1.9-.9-2.7-1.5.2-.2.5-.3.7-.5 3.5 1.6 7.4 1.6 10.9 0 .2.2.5.3.7.5-.8.6-1.7 1.1-2.7 1.5.4.7.8 1.4 1.2 2 1.8-.6 3.6-1.4 5.5-2.8.6-5.6-.2-10.9-1.7-15.9z" />
+                  </svg>
+                  <span>Discord</span>
+                </div>
+                <input type="text" id="psSocialDiscord" placeholder="e.g. vanguard_esports">
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-btn-row"
+            style="margin-top:20px; justify-content:space-between; border-top:1px solid var(--line-light); padding-top:16px;">
+            <button type="button" class="btn btn-secondary" onclick="goToStudioStage(1)">&larr; Back to Designs</button>
+            <button type="button" class="btn btn-primary" onclick="renderStudioPointsTableGraphic()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                style="margin-right:4px;">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Generate Points Table PNG &rarr;
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  </div>
+  </div>
+  </div>
+
+  <!-- ==========================================================================
+     RESULT OVERLAY (PNG Preview & Download)
+     ========================================================================== -->
+  <div class="overlay" id="overlayResult">
+    <div class="mac-window">
+      <div class="win-titlebar">
+        <div class="win-title" id="resultTitle">Generated Graphic</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="win-body">
+        <img id="resultImg" class="result-preview" alt="Generated image">
+        <div class="modal-btn-row" style="justify-content:space-between;">
+          <button type="button" class="btn btn-outline" onclick="openEditCurrent()">&larr; Back</button>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+            <button type="button" class="btn" id="downloadBtn" onclick="triggerDownload()">Download PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     LEGACY COMPATIBILITY MODALS
+     ========================================================================== -->
+  <div class="overlay" id="overlayDesign" style="display:none;"></div>
+  <div class="overlay" id="overlayDesignPoints" style="display:none;"></div>
+  <div class="overlay" id="overlayForm" style="display:none;">
+    <select id="stageSelect" style="display:none;">
+      <option>Grand Finals</option>
+      <option value="__custom">Custom</option>
+    </select>
+    <input type="text" id="stageCustom" style="display:none;">
+    <input type="text" id="dayInput" style="display:none;">
+    <textarea id="teamsInput" style="display:none;"></textarea>
+    <div id="formError" style="display:none;"></div>
+    <button id="genBtn" style="display:none;"></button>
+  </div>
+  <div class="overlay" id="overlayFormPoints" style="display:none;">
+    <input type="text" id="pointsHeadingInput" value="Overall Standings" style="display:none;">
+    <input type="text" id="pointsDayInput" style="display:none;">
+    <textarea id="pointsInput" style="display:none;"></textarea>
+    <div id="formErrorPoints" style="display:none;"></div>
+    <button id="genBtnPoints" style="display:none;"></button>
+  </div>
+
+  <!-- Hidden images and canvas for graphic rendering -->
+  <img id="slotDesignImg" style="display:none;" alt="Slot Design Template">
+  <img id="pointsDesignImg" style="display:none;" alt="Points Design Template">
+  <canvas id="workCanvas" width="1080" height="1350" style="display:none;"></canvas>
+
+  <!-- Scripts -->
+  <script src="templates.js"></script>
+  <script src="design-assets.js"></script>
+  <script src="designs.js"></script>
+  <script src="slot-designs.js"></script>
+  <script src="script.js"></script>
+
+
+</body>
+
+</html>

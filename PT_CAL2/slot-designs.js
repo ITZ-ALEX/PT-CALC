@@ -1,0 +1,149 @@
+/**
+ * ============================================================================
+ * SLOT LIST DESIGNS CONFIG (Edit ONLY this file to add/update slot designs!)
+ * ============================================================================
+ *
+ * HOW TO ADD A NEW SLOT LIST DESIGN:
+ *   1. Create a folder inside `slot-designs/`, e.g. `slot-designs/neon/`
+ *   2. Put two images inside it:
+ *        - `preview.png` (or .jpg) -> Shown in Step 1 "Choose a Slot List Design"
+ *        - `blank.png`   (or .jpg) -> Clean editable background without text
+ *   3. Copy one of the design blocks below, paste it at the end of
+ *      `window.SLOT_LIST_DESIGNS`, and update `id`, `name`, image paths,
+ *      and the X / Y coordinates.
+ *   4. If you open `index.html` directly from your folder (file://),
+ *      double-click `sync-designs.bat` once so offline PNG export works.
+ *      (If you host on a website / localhost, it works automatically!)
+ *
+ * See `HOW_TO_ADD_DESIGN.md` for details.
+ */
+
+window.SLOT_LIST_DESIGNS = [
+  // --------------------------------------------------------------------------
+  // SLOT DESIGN 1: Imperial Showdown Slot List
+  // --------------------------------------------------------------------------
+  {
+    id: 'imperial',
+    name: 'Imperial Showdown',
+    badge: '12 Slots',
+    resolutionLabel: '819 × 1024 HD',
+    width: 819,
+    height: 1024,
+
+    previewImage: 'slot-designs/imperial/preview.jpg',
+    blankImage: 'slot-designs/imperial/blank.jpg',
+
+    logos: {
+      left: { cx: 55.5, cy: 55, maxW: 80, maxH: 85, defaultImage: null },
+      right: { cx: 762.5, cy: 55, maxW: 80, maxH: 85, defaultImage: null },
+      crest: { cx: 409.5, cy: 161.5, maxW: 300, maxH: 205, defaultImage: null }
+    },
+
+    headings: {
+      day: {
+        x: 46, y: 264, maxWidth: 320,
+        fontSize: 28, weight: 700, font: 'Poppins',
+        align: 'left', color: '#ffffff', uppercase: true, skipIfEmpty: true
+      },
+      stage: {
+        x: 44, y: 334, maxWidth: 490,
+        fontSize: 92, weight: 700, font: 'Oswald',
+        align: 'left', color: '#ffffff', uppercase: true
+      }
+    },
+
+    slots: {
+      // 'two-column' = Slots 1-6 on left, 7-12 on right (6 rowCenters)
+      // 'single-column' = Slots 1-12 stacked vertically (12 rowCenters, uses `single`)
+      layout: 'two-column',
+      maxSlots: 12,
+      rowCenters: [475.5, 521.5, 568.5, 615, 661.5, 708],
+      color: '#ffffff',
+      font: 'Poppins',
+      fontSize: 17,
+      weight: 600,
+      uppercase: true,
+      left: { x: 151, maxWidth: 245, align: 'left' },
+      right: { x: 668, maxWidth: 245, align: 'right' }
+    },
+
+    socials: {
+      enabled: true,
+      y: 984,
+      centerX: 409.5,
+      color: '#ffffff',
+      fontSize: 17,
+      weight: 600,
+      font: 'Poppins',
+      iconW: 20,
+      iconH: 20,
+      ytW: 24,
+      ytH: 17,
+      gap: 36,
+      patchOverDefault: null
+    }
+  },
+
+
+  {
+    id: 'void',
+    name: 'Void',
+    badge: '12 Slots',
+    resolutionLabel: '819 × 1024 HD',
+    width: 819,
+    height: 1024,
+
+    previewImage: 'slot-designs/Void/preview.png',
+    blankImage: 'slot-designs/Void/blank.png',
+
+    logos: {
+      left: { cx: 55.5, cy: 55, maxW: 80, maxH: 85, defaultImage: null },
+      right: { cx: 762.5, cy: 55, maxW: 80, maxH: 85, defaultImage: null },
+      crest: { cx: 409.5, cy: 161.5, maxW: 300, maxH: 205, defaultImage: null }
+    },
+
+    headings: {
+      day: {
+        x: 46, y: 264, maxWidth: 320,
+        fontSize: 28, weight: 700, font: 'Poppins',
+        align: 'left', color: '#ffffff', uppercase: true, skipIfEmpty: true
+      },
+      stage: {
+        x: 44, y: 334, maxWidth: 490,
+        fontSize: 92, weight: 700, font: 'Oswald',
+        align: 'left', color: '#ffffff', uppercase: true
+      }
+    },
+
+    slots: {
+      // 'two-column' = Slots 1-6 on left, 7-12 on right (6 rowCenters)
+      // 'single-column' = Slots 1-12 stacked vertically (12 rowCenters, uses `single`)
+      layout: 'two-column',
+      maxSlots: 12,
+      rowCenters: [475.5, 521.5, 568.5, 615, 661.5, 708],
+      color: '#ffffff',
+      font: 'Poppins',
+      fontSize: 17,
+      weight: 600,
+      uppercase: true,
+      left: { x: 151, maxWidth: 245, align: 'left' },
+      right: { x: 668, maxWidth: 245, align: 'right' }
+    },
+
+    socials: {
+      enabled: true,
+      y: 984,
+      centerX: 409.5,
+      color: '#ffffff',
+      fontSize: 17,
+      weight: 600,
+      font: 'Poppins',
+      iconW: 20,
+      iconH: 20,
+      ytW: 24,
+      ytH: 17,
+      gap: 36,
+      patchOverDefault: null
+    }
+  }
+];
