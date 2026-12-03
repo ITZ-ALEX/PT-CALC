@@ -1216,11 +1216,11 @@ textarea:focus {
 }
 
 /* ==========================================================================
-   Two-Card View (Add Team / Entered Teams)
+   Three-Card View (Add Team / Bulk Import / Entered Teams)
    ========================================================================== */
 .two-card-switch {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   background: var(--line-light);
   border-radius: 10px;
   padding: 4px;
@@ -1286,6 +1286,33 @@ textarea:focus {
   justify-content: center;
   line-height: 1.2;
   margin-left: 2px;
+}
+
+/* Bulk Import Teams */
+.bulk-import-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.bulk-import-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bulk-import-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  min-height: 230px;
+  resize: vertical;
+  white-space: pre;
+  overflow-x: auto;
 }
 
 /* Team logo upload */
@@ -4022,9 +4049,19 @@ select option,
 
   .two-card-switch {
     display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
+    grid-template-columns: repeat(3, 1fr) !important;
     gap: 4px !important;
     padding: 3px !important;
+  }
+
+  .two-card-switch .card-tab-btn {
+    font-size: 11px !important;
+    padding: 7px 4px !important;
+    gap: 4px !important;
+  }
+
+  .two-card-switch .card-tab-btn svg {
+    display: none !important;
   }
 
   .entered-teams-list {

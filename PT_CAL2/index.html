@@ -162,7 +162,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: Two Cards (Add Team & Entered Teams) -->
+        <!-- STEP 2: Three Cards (Add Team, Bulk Import & Entered Teams) -->
         <div id="createStep2" style="display:none;">
           <div class="two-card-switch">
             <button type="button" class="card-tab-btn active" id="tabAddCard" onclick="switchTeamCard('add')">
@@ -171,6 +171,14 @@
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
               <span>Add Team</span>
+            </button>
+            <button type="button" class="card-tab-btn" id="tabImportCard" onclick="switchTeamCard('import')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Bulk Import</span>
             </button>
             <button type="button" class="card-tab-btn" id="tabEnteredCard" onclick="switchTeamCard('entered')">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -257,7 +265,56 @@
             </div>
           </div>
 
-          <!-- Card B: Entered Teams Card -->
+          <!-- Card B: Bulk Import Teams Card -->
+          <div id="cardImportView" style="display:none;">
+            <p class="section-label" style="font-size:17px;">Bulk Import Teams</p>
+            <p class="section-sub" style="margin-bottom:12px;">
+              Paste up to 12 teams directly in slot format. Extra teams beyond 12 are ignored, and fewer than 12 will only add those teams.
+            </p>
+
+            <div class="bulk-import-toolbar">
+              <label class="field-label" for="bulkImportTextarea" style="margin:0;">Team List (Max 12)</label>
+              <div class="bulk-import-actions">
+                <button type="button" class="btn btn-sm btn-secondary" id="btnCopyBulkFormat" onclick="copyBulkImportFormat()">
+                  Copy Format
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="fillDefaultBulkFormat()">
+                  Use Default
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="clearBulkImport()">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <textarea id="bulkImportTextarea" class="bulk-import-textarea" rows="12" oninput="updateBulkImportHint()"
+              placeholder="Slot 01  ->  Team 1&#10;Slot 02  ->  Team 2&#10;Slot 03  ->  Team 3&#10;Slot 04  ->  Team 4&#10;Slot 05  ->  Team 5&#10;Slot 06  ->  Team 6&#10;Slot 07  ->  Team 7&#10;Slot 08  ->  Team 8&#10;Slot 09  ->  Team 9&#10;Slot 10  ->  Team 10&#10;Slot 11  ->  Team 11&#10;Slot 12  ->  Team 12"></textarea>
+
+            <p class="example" id="bulkImportHint">Format: Slot 01  -&gt;  Team 1 (up to Slot 12).</p>
+
+            <div class="error-msg" id="bulkImportError">Please paste at least 1 valid team to import.</div>
+
+            <div style="display:flex;gap:10px;margin-top:14px;">
+              <button type="button" class="btn btn-secondary" style="flex:1;" id="btnBulkImport" onclick="handleBulkImportTeams()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Import Teams</span>
+              </button>
+            </div>
+
+            <div
+              style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;">
+              <button type="button" class="btn btn-outline" onclick="goToStep1()">&larr; Back to Rules</button>
+              <button type="button" class="btn" onclick="handleFinishCreateTournament()">
+                Create Tournament
+              </button>
+            </div>
+          </div>
+
+          <!-- Card C: Entered Teams Card -->
           <div id="cardEnteredView" style="display:none;">
             <p class="section-label" style="font-size:17px;">Entered Teams</p>
             <p class="section-sub" style="margin-bottom:14px;" id="enteredTeamsSummary">

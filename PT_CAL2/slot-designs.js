@@ -145,5 +145,68 @@ window.SLOT_LIST_DESIGNS = [
       gap: 36,
       patchOverDefault: null
     }
+  },
+
+  // --------------------------------------------------------------------------
+  // SLOT DESIGN 3: Imperial Desert Showdown Slot List
+  // --------------------------------------------------------------------------
+  {
+    id: 'sand',
+    name: 'Imperial Desert Showdown',
+    badge: '12 Slots',
+    resolutionLabel: '819 × 1024 HD',
+    width: 819,
+    height: 1024,
+
+    previewImage: 'slot-designs/sand/preview.jpg',
+    blankImage: 'slot-designs/sand/blank.jpg',
+
+    logos: {
+      left: { cx: 66.5, cy: 72.5, maxW: 108, maxH: 115, defaultImage: null },
+      right: { cx: 748.5, cy: 72.5, maxW: 108, maxH: 115, defaultImage: null },
+      crest: { cx: 409.5, cy: 118, maxW: 260, maxH: 150, defaultImage: null }
+    },
+
+    headings: {
+      day: {
+        x: 409.5, y: 250, maxWidth: 640,
+        fontSize: 34, weight: 500, font: 'Poppins',
+        align: 'center', color: '#1c120c', uppercase: true, skipIfEmpty: true
+      },
+      stage: {
+        x: 302, y: 324, maxWidth: 472,
+        fontSize: 94, weight: 700, font: 'Oswald',
+        align: 'center', color: '#000000', uppercase: true
+      }
+    },
+
+    slots: {
+      layout: 'two-column',
+      maxSlots: 12,
+      rowCenters: [436, 476.5, 517, 558, 598, 639],
+      color: '#1c120c',
+      font: 'Poppins',
+      fontSize: 17,
+      weight: 500,
+      uppercase: true,
+      left: { x: 188, maxWidth: 214, align: 'left' },
+      right: { x: 628, maxWidth: 206, align: 'right' }
+    },
+
+    socials: {
+      enabled: true,
+      y: 987,
+      centerX: 409.5,
+      color: '#1c120c',
+      fontSize: 17,
+      weight: 500,
+      font: 'Poppins',
+      iconW: 20,
+      iconH: 20,
+      ytW: 24,
+      ytH: 17,
+      gap: 40,
+      patchOverDefault: null
+    }
   }
 ];

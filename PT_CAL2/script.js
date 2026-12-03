@@ -575,6 +575,7 @@ function openCreateModal() {
 
   updateKillPoint(1);
   renderPositionPointSliders();
+  resetBulkImportPanel();
   goToStep1();
 
   const overlay = document.getElementById('overlayCreate');
@@ -710,14 +711,259 @@ function goToStep2() {
 
 function switchTeamCard(card) {
   const isAdd = card === 'add';
-  document.getElementById('tabAddCard').classList.toggle('active', isAdd);
-  document.getElementById('tabEnteredCard').classList.toggle('active', !isAdd);
+  const isImport = card === 'import';
+  const isEntered = card === 'entered';
 
-  document.getElementById('cardAddView').style.display = isAdd ? 'block' : 'none';
-  document.getElementById('cardEnteredView').style.display = !isAdd ? 'block' : 'none';
+  const tabAdd = document.getElementById('tabAddCard');
+  const tabImport = document.getElementById('tabImportCard');
+  const tabEntered = document.getElementById('tabEnteredCard');
 
-  if (!isAdd) {
+  if (tabAdd) tabAdd.classList.toggle('active', isAdd);
+  if (tabImport) tabImport.classList.toggle('active', isImport);
+  if (tabEntered) tabEntered.classList.toggle('active', isEntered);
+
+  const viewAdd = document.getElementById('cardAddView');
+  const viewImport = document.getElementById('cardImportView');
+  const viewEntered = document.getElementById('cardEnteredView');
+
+  if (viewAdd) viewAdd.style.display = isAdd ? 'block' : 'none';
+  if (viewImport) viewImport.style.display = isImport ? 'block' : 'none';
+  if (viewEntered) viewEntered.style.display = isEntered ? 'block' : 'none';
+
+  if (isEntered) {
     renderEnteredTeamsList();
+  } else if (isImport) {
+    updateBulkImportHint();
+  }
+}
+
+const DEFAULT_BULK_IMPORT_FORMAT = Array.from({ length: 12 }, (_, i) => {
+  const pad = i + 1 < 10 ? `0${i + 1}` : `${i + 1}`;
+  return `Slot ${pad}  ->  Team ${i + 1}`;
+}).join('\n');
+
+function resetBulkImportPanel() {
+  const textarea = document.getElementById('bulkImportTextarea');
+  if (textarea) textarea.value = '';
+  const errorEl = document.getElementById('bulkImportError');
+  if (errorEl) errorEl.style.display = 'none';
+  updateBulkImportHint();
+}
+
+function parseBulkTeamLines(rawText, existingTakenSlots = new Set()) {
+  const lines = String(rawText || '').split(/\r?\n/);
+  const parsedEntries = [];
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    const slotPrefixMatch = line.match(/^slot\s*0*(\d+)\s*(?:->|→|=>|:|-|–|—)?\s*(.*)$/i);
+    if (slotPrefixMatch) {
+      const slotNum = parseInt(slotPrefixMatch[1], 10);
+      const teamName = slotPrefixMatch[2].trim();
+      if (!teamName) continue;
+      parsedEntries.push({ slot: slotNum, name: teamName });
+      continue;
+    }
+
+    const numPrefixMatch = line.match(/^0*(\d{1,2})\s*(?:->|→|=>|:|-|–|—|\.|\))\s*(.+)$/);
+    if (numPrefixMatch) {
+      const slotNum = parseInt(numPrefixMatch[1], 10);
+      const teamName = numPrefixMatch[2].trim();
+      if (!teamName) continue;
+      parsedEntries.push({ slot: slotNum, name: teamName });
+      continue;
+    }
+
+    parsedEntries.push({ slot: null, name: line });
+  }
+
+  const maxSlots = 12;
+  const importedTeams = [];
+  const usedSlots = new Set();
+  let ignoredCount = 0;
+
+  for (const entry of parsedEntries) {
+    if (entry.slot !== null) {
+      if (entry.slot >= 1 && entry.slot <= maxSlots) {
+        if (usedSlots.has(entry.slot)) {
+          const existing = importedTeams.find(t => t.slot === entry.slot);
+          if (existing) existing.name = entry.name;
+        } else if (importedTeams.length < maxSlots) {
+          usedSlots.add(entry.slot);
+          importedTeams.push({ slot: entry.slot, name: entry.name });
+        } else {
+          ignoredCount++;
+        }
+      } else {
+        ignoredCount++;
+      }
+    }
+  }
+
+  for (const entry of parsedEntries) {
+    if (entry.slot !== null) continue;
+    if (importedTeams.length >= maxSlots) {
+      ignoredCount++;
+      continue;
+    }
+    let freeSlot = null;
+    for (let s = 1; s <= maxSlots; s++) {
+      if (!usedSlots.has(s) && !existingTakenSlots.has(s)) {
+        freeSlot = s;
+        break;
+      }
+    }
+    if (freeSlot !== null) {
+      usedSlots.add(freeSlot);
+      importedTeams.push({ slot: freeSlot, name: entry.name });
+    } else {
+      ignoredCount++;
+    }
+  }
+
+  importedTeams.sort((a, b) => a.slot - b.slot);
+  return { teams: importedTeams, ignoredCount, totalValid: parsedEntries.length };
+}
+
+function updateBulkImportHint() {
+  const textarea = document.getElementById('bulkImportTextarea');
+  const hintEl = document.getElementById('bulkImportHint');
+  const errorEl = document.getElementById('bulkImportError');
+  if (!textarea || !hintEl) return;
+
+  if (errorEl && errorEl.style.display === 'block' && textarea.value.trim()) {
+    errorEl.style.display = 'none';
+  }
+
+  const raw = textarea.value;
+  if (!raw.trim()) {
+    hintEl.textContent = 'Format: Slot 01  ->  Team 1 (up to Slot 12).';
+    return;
+  }
+
+  const existingSlots = new Set(currentCreate.teams.map(t => t.slot));
+  const { teams, ignoredCount } = parseBulkTeamLines(raw, existingSlots);
+
+  if (teams.length === 0) {
+    hintEl.textContent = ignoredCount > 0
+      ? 'Only slots 01–12 are supported (max 12 teams).'
+      : 'No valid team names detected yet.';
+  } else if (ignoredCount > 0) {
+    hintEl.textContent = `Ready to import ${teams.length} team${teams.length === 1 ? '' : 's'} (${ignoredCount} beyond slot/limit 12 will be ignored).`;
+  } else {
+    hintEl.textContent = `Detected ${teams.length} team${teams.length === 1 ? '' : 's'} ready to import.`;
+  }
+}
+
+function copyBulkImportFormat() {
+  const btn = document.getElementById('btnCopyBulkFormat');
+  const showCopied = () => {
+    if (!btn) return;
+    const origText = btn.dataset.origText || btn.textContent.trim();
+    btn.dataset.origText = origText;
+    btn.textContent = 'Copied!';
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      btn.textContent = origText;
+    }, 1800);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(DEFAULT_BULK_IMPORT_FORMAT).then(showCopied).catch(() => {
+      fallbackCopyText(DEFAULT_BULK_IMPORT_FORMAT);
+      showCopied();
+    });
+  } else {
+    fallbackCopyText(DEFAULT_BULK_IMPORT_FORMAT);
+    showCopied();
+  }
+}
+
+function fallbackCopyText(text) {
+  const temp = document.createElement('textarea');
+  temp.value = text;
+  temp.setAttribute('readonly', '');
+  temp.style.position = 'fixed';
+  temp.style.opacity = '0';
+  document.body.appendChild(temp);
+  temp.select();
+  try {
+    document.execCommand('copy');
+  } catch (err) {
+    // Ignore clipboard fallback errors
+  }
+  document.body.removeChild(temp);
+}
+
+function fillDefaultBulkFormat() {
+  const textarea = document.getElementById('bulkImportTextarea');
+  if (!textarea) return;
+  textarea.value = DEFAULT_BULK_IMPORT_FORMAT;
+  const errorEl = document.getElementById('bulkImportError');
+  if (errorEl) errorEl.style.display = 'none';
+  updateBulkImportHint();
+  textarea.focus();
+}
+
+function clearBulkImport() {
+  resetBulkImportPanel();
+  const textarea = document.getElementById('bulkImportTextarea');
+  if (textarea) textarea.focus();
+}
+
+function handleBulkImportTeams() {
+  const textarea = document.getElementById('bulkImportTextarea');
+  const errorEl = document.getElementById('bulkImportError');
+  if (!textarea) return;
+
+  const rawText = textarea.value;
+  if (!rawText.trim()) {
+    if (errorEl) {
+      errorEl.textContent = 'Please paste team names or click "Use Default" before importing.';
+      errorEl.style.display = 'block';
+    }
+    return;
+  }
+
+  const existingSlots = new Set(currentCreate.teams.map(t => t.slot));
+  const { teams, ignoredCount } = parseBulkTeamLines(rawText, existingSlots);
+
+  if (teams.length === 0) {
+    if (errorEl) {
+      errorEl.textContent = 'No valid team names found. Use format: Slot 01  ->  Team 1';
+      errorEl.style.display = 'block';
+    }
+    return;
+  }
+
+  if (errorEl) errorEl.style.display = 'none';
+
+  let extraIgnored = ignoredCount;
+  for (const item of teams) {
+    const existing = currentCreate.teams.find(t => t.slot === item.slot);
+    if (existing) {
+      existing.name = item.name;
+    } else if (currentCreate.teams.length < 12) {
+      currentCreate.teams.push({
+        slot: item.slot,
+        name: item.name,
+        logo: '',
+        players: []
+      });
+    } else {
+      extraIgnored++;
+    }
+  }
+
+  currentCreate.teams.sort((a, b) => a.slot - b.slot);
+  updateSlotDropdownOptions();
+  switchTeamCard('entered');
+
+  const summary = document.getElementById('enteredTeamsSummary');
+  if (summary && extraIgnored > 0) {
+    summary.textContent = `${currentCreate.teams.length} of 12 teams added. (Extra teams beyond 12 were ignored.)`;
   }
 }
 
@@ -969,6 +1215,7 @@ function openEditModal(tournamentId) {
   document.getElementById('createName').value = t.name;
   updateKillPoint(t.killPoint);
   renderPositionPointSliders();
+  resetBulkImportPanel();
 
   goToStep1();
 
@@ -3982,9 +4229,29 @@ function openEditCurrent() {
   closeAllModals();
   if (!activeTournamentId) return;
   if (lastGeneratedFrom === 'slot') {
-    openSlotListModal(activeTournamentId);
+    const overlay = document.getElementById('overlaySlotList');
+    if (overlay && document.getElementById('slotStage2')) {
+      renderSlotTemplateCards();
+      syncSelectedCardsInGrid('slotTemplatesGrid', slotSelectedTemplate);
+      renderSlotLogoPreviews();
+      goToSlotStudioStage(2);
+      overlay.classList.add('show');
+    } else {
+      openSlotListModal(activeTournamentId);
+      goToSlotStudioStage(2);
+    }
   } else if (lastGeneratedFrom === 'tables') {
-    openPointsStudioModal(activeTournamentId);
+    const overlay = document.getElementById('overlayPointsStudio');
+    if (overlay && document.getElementById('psStage2')) {
+      renderStudioTemplateCards();
+      syncSelectedTemplateCards();
+      renderStudioLogoPreviews();
+      goToStudioStage(2);
+      overlay.classList.add('show');
+    } else {
+      openPointsStudioModal(activeTournamentId);
+      goToStudioStage(2);
+    }
   } else {
     openCalculateModal(activeTournamentId);
   }
