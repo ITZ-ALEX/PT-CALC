@@ -543,7 +543,10 @@
           <!-- Bottom Actions Row: Add new team (left) and Next Team (right) -->
           <div class="calc-bottom-actions">
             <button type="button" class="calc-link-btn" onclick="promptAddNewTeamInCalc()">+ Add unlisted team</button>
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+              <button type="button" class="btn btn-danger-outline" id="btnCalcClearTeam"
+                onclick="handleCalcClearTeamScore()" style="display:none;"
+                title="Remove taken position and kills for this team in this match">Remove</button>
               <button type="button" class="btn btn-secondary" id="btnCalcPrev" onclick="handleCalcPrevTeam()" disabled>‹
                 Prev</button>
               <button type="button" class="btn" id="btnCalcNext" onclick="handleCalcNextTeam()">
@@ -1136,6 +1139,275 @@
   </div>
 
   <!-- ==========================================================================
+     CERTIFICATES STUDIO MODAL (Top 3 Teams: Champions, Runner Up, 2nd Runner Up)
+     ========================================================================== -->
+  <div class="overlay" id="overlayCertificates" style="z-index: 210;">
+    <div class="mac-window wide ps-window" style="max-width: 1040px; width: 96%;">
+      <div class="win-titlebar">
+        <div class="win-title" id="certModalTitle">Certificates Studio</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="win-body" style="max-height: calc(86vh - 65px); overflow-y: auto;">
+
+        <!-- STAGE 1: CHOOSE CERTIFICATE DESIGN -->
+        <div id="certStage1">
+          <div class="ps-stage1-banner">
+            <div class="ps-stage1-badge">STEP 1 OF 2</div>
+            <h3 class="ps-stage1-title">Choose a Certificate Design</h3>
+            <p class="ps-stage1-desc">Select a certificate template for your Top 3 teams (Champions, Runner Up, Second
+              Runner Up). Then add your top corner logos, social media handles, and generate all 3 PNGs.</p>
+          </div>
+
+          <div class="ps-templates-grid" id="certTemplatesGrid">
+            <!-- Certificate design cards rendered dynamically from certificate-designs.js -->
+          </div>
+
+          <div class="modal-btn-row" style="margin-top:22px; justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+          </div>
+        </div>
+
+        <!-- STAGE 2: LOGOS, TOP 3 PREVIEW & SOCIALS -->
+        <div id="certStage2" style="display:none;">
+          <div class="ps-stage2-topbar">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="goToCertStudioStage(1)">
+              &larr; Back to Designs
+            </button>
+          </div>
+
+          <!-- Section 1: Corner Logos -->
+          <div class="ps-section">
+            <div class="ps-section-header">
+              <span class="ps-step-num">1</span>
+              <div>
+                <h4 class="ps-section-title">Top Corner Logos</h4>
+                <p class="ps-section-desc">Upload top-left and top-right logos to appear on all 3 certificates</p>
+              </div>
+            </div>
+
+            <div class="ps-header-board">
+              <div class="ps-header-board-topline">
+                <span class="ps-board-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                  CERTIFICATE LOGOS
+                </span>
+                <span class="ps-board-subtext">Drag &amp; drop or click to upload brand logos</span>
+              </div>
+
+              <div class="ps-logos-visualizer-grid" id="certLogosGrid">
+                <!-- Left Corner Logo -->
+                <div class="ps-logo-card corner" id="certLeftLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-LEFT</span>
+                    <span class="ps-slot-role-tag">Clan / Sponsor</span>
+                  </div>
+                  <div class="ps-logo-dropzone" id="certLeftLogoDropzone"
+                    onclick="document.getElementById('certLeftLogoInput').click()">
+                    <div class="ps-logo-preview" id="certLeftLogoPreview"></div>
+                    <input type="file" id="certLeftLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioLeftLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="certBtnRemoveLeftLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioLeftLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Center Tournament Crest (Hidden when disabled) -->
+                <div class="ps-logo-card center-card" id="certTournLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-CENTER</span>
+                    <span class="ps-slot-role-tag">Tournament Crest</span>
+                  </div>
+                  <div class="ps-logo-dropzone prominent" id="certTournLogoDropzone"
+                    onclick="document.getElementById('certTournLogoInput').click()">
+                    <div class="ps-logo-preview" id="certTournLogoPreview"></div>
+                    <input type="file" id="certTournLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioTournLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="certBtnRemoveTournLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioTournLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Corner Logo -->
+                <div class="ps-logo-card corner" id="certRightLogoCard">
+                  <div class="ps-logo-slot-header">
+                    <span class="ps-slot-pos-tag">TOP-RIGHT</span>
+                    <span class="ps-slot-role-tag">Clan / Sponsor</span>
+                  </div>
+                  <div class="ps-logo-dropzone" id="certRightLogoDropzone"
+                    onclick="document.getElementById('certRightLogoInput').click()">
+                    <div class="ps-logo-preview" id="certRightLogoPreview"></div>
+                    <input type="file" id="certRightLogoInput" accept="image/*" style="display:none;"
+                      onchange="handleStudioRightLogo(this.files[0])">
+                  </div>
+                  <div class="ps-logo-actions">
+                    <button type="button" class="ps-btn-remove-logo" id="certBtnRemoveRightLogo" style="display:none;"
+                      onclick="event.stopPropagation(); removeStudioRightLogo()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Standings Scope & Top 3 Teams -->
+          <div class="ps-section">
+            <div class="ps-section-header">
+              <span class="ps-step-num">2</span>
+              <div>
+                <h4 class="ps-section-title">Top 3 Teams (Auto-Calculated)</h4>
+                <p class="ps-section-desc">Select Overall Standings or a single match to populate Champions, Runner Up,
+                  and Second Runner Up</p>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:14px;">
+              <label class="field-label" for="certMatchScopeSelect">Standings Scope</label>
+              <select id="certMatchScopeSelect" onchange="renderCertTop3Preview()">
+                <option value="overall">Overall Standings (All Matches Combined)</option>
+              </select>
+            </div>
+
+            <div class="cert-top3-preview" id="certTop3Preview">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Section 3: Social Media Handles -->
+          <div class="ps-section" id="certSocialsSection">
+            <div class="ps-section-header">
+              <span class="ps-step-num">3</span>
+              <div>
+                <h4 class="ps-section-title">Social Media Handles (Footer)</h4>
+                <p class="ps-section-desc">Add your social media platform handles. Only filled platforms will appear at
+                  the bottom of the certificates.</p>
+              </div>
+            </div>
+
+            <div class="ps-disabled-notice" id="certSocialsDisabledNotice" style="display:none;">
+              Social media handles are disabled for this design.
+            </div>
+
+            <div class="ps-social-grid" id="certSocialsGrid">
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>Instagram</span>
+                </div>
+                <input type="text" id="certSocialInstagram" placeholder="e.g. vanguardesportz">
+              </div>
+
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff0000" stroke-width="2">
+                    <path
+                      d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor" />
+                  </svg>
+                  <span>YouTube</span>
+                </div>
+                <input type="text" id="certSocialYoutube" placeholder="e.g. vanguardesportz">
+              </div>
+
+              <div class="ps-social-field">
+                <div class="ps-social-label">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5865f2" stroke-width="2">
+                    <path
+                      d="M18 6h0c-1.5-.7-3.1-1.2-4.8-1.5-.2.4-.4.8-.6 1.3-1.8-.3-3.6-.3-5.3 0-.2-.5-.4-.9-.6-1.3-1.7.3-3.3.8-4.8 1.5C.3 11.4-.4 16.7.2 21.9c1.9 1.4 3.7 2.3 5.5 2.8.5-.6.9-1.3 1.2-2-1-.4-1.9-.9-2.7-1.5.2-.2.5-.3.7-.5 3.5 1.6 7.4 1.6 10.9 0 .2.2.5.3.7.5-.8.6-1.7 1.1-2.7 1.5.4.7.8 1.4 1.2 2 1.8-.6 3.6-1.4 5.5-2.8.6-5.6-.2-10.9-1.7-15.9z" />
+                  </svg>
+                  <span>Discord</span>
+                </div>
+                <input type="text" id="certSocialDiscord" placeholder="e.g. vanguard_esports">
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-btn-row"
+            style="margin-top:20px; justify-content:space-between; border-top:1px solid var(--line-light); padding-top:16px;">
+            <button type="button" class="btn btn-secondary" onclick="goToCertStudioStage(1)">&larr; Back to Designs</button>
+            <button type="button" class="btn btn-primary" onclick="generateCertificatesGraphics()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                style="margin-right:4px;">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Generate Top 3 Certificates &rarr;
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     CERTIFICATES RESULT MODAL (All 3 Generated Certificates + Download)
+     ========================================================================== -->
+  <div class="overlay" id="overlayCertResult" style="z-index: 230;">
+    <div class="mac-window wide" style="max-width: 1080px; width: 96%;">
+      <div class="win-titlebar">
+        <div class="win-title" id="certResultTitle">Top 3 Winner Certificates</div>
+        <button type="button" class="win-close-btn" onclick="closeAllModals()" aria-label="Close" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="win-body" style="max-height: calc(86vh - 65px); overflow-y: auto;">
+        <div class="cert-results-grid" id="certResultsGrid">
+          <!-- Populated dynamically with 1st Champions, 2nd Runner Up, 3rd Second Runner Up -->
+        </div>
+        <div class="modal-btn-row"
+          style="margin-top:18px; justify-content:space-between; border-top:1px solid var(--line-light); padding-top:14px;">
+          <button type="button" class="btn btn-outline" onclick="openEditCurrent()">&larr; Back</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+            <button type="button" class="btn btn-primary" id="btnDownloadAllCerts" onclick="downloadAllCertItems()">
+              Download All 3 PNGs
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
      DELETE CONFIRMATION MODAL
      ========================================================================== -->
   <div class="overlay" id="overlayDelete">
@@ -1255,6 +1527,19 @@
             <div class="tqa-tile-text">
               <span class="tqa-tile-title">Slot List Roster</span>
               <span class="tqa-tile-desc">View team slot assignments &amp; PNG graphic</span>
+            </div>
+          </button>
+
+          <button type="button" class="tqa-tile" onclick="tqaAction('certificates')">
+            <div class="tqa-tile-icon" style="color:#f59e0b;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="6" />
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+              </svg>
+            </div>
+            <div class="tqa-tile-text">
+              <span class="tqa-tile-title">Certificates</span>
+              <span class="tqa-tile-desc">Generate Champions &amp; Runner Up PNGs for Top 3</span>
             </div>
           </button>
 
@@ -1722,6 +2007,7 @@
   <script src="designs.js"></script>
   <script src="hidden-designs.js"></script>
   <script src="slot-designs.js"></script>
+  <script src="certificate-designs.js"></script>
   <script src="script.js"></script>
 
 

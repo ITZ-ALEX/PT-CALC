@@ -408,6 +408,10 @@ function renderTournaments() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
                 Slot List
               </button>
+              <button class="t-dropdown-item" onclick="event.stopPropagation(); openCertificatesModal('${t.id}')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                Certificates
+              </button>
               <button class="t-dropdown-item" onclick="event.stopPropagation(); openEditModal('${t.id}')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 Edit Tournament
@@ -455,6 +459,10 @@ function renderTournaments() {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
               Slot List
             </button>
+            <button class="t-act-btn" onclick="event.stopPropagation(); openCertificatesModal('${t.id}')" title="Generate Top 3 Winner Certificates">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              Certificates
+            </button>
             <button class="t-act-btn btn-delete" title="Delete" onclick="event.stopPropagation(); promptDeleteTournament('${t.id}')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
               <span>Delete</span>
@@ -495,6 +503,7 @@ function closeAllModals() {
   const modalIds = [
     'overlayCreate', 'overlayCalculate', 'overlayTables',
     'overlayBonusPenalty', 'overlayBPEntryModal', 'overlaySlotList',
+    'overlayCertificates', 'overlayCertResult',
     'overlayDelete', 'overlayResult', 'overlayTournamentQuickActions',
     'overlayPointsStudio'
   ];
@@ -543,6 +552,9 @@ function tqaAction(actionType) {
       break;
     case 'slot':
       openSlotListModal(id);
+      break;
+    case 'certificates':
+      openCertificatesModal(id);
       break;
     case 'edit':
       openEditModal(id);
@@ -1831,6 +1843,20 @@ function updateCalcPrevButtonState() {
   }
 }
 
+function updateCalcClearButtonState() {
+  const clearBtn = document.getElementById('btnCalcClearTeam');
+  if (!clearBtn) return;
+  const currentTeam = currentMatchScores[calcTeamIndex];
+  const hasSavedScore = Boolean(
+    currentTeam && (
+      currentTeam.isCommitted ||
+      (currentTeam.rank !== null && currentTeam.rank !== undefined) ||
+      Number(currentTeam.kills) > 0
+    )
+  );
+  clearBtn.style.display = hasSavedScore ? 'inline-flex' : 'none';
+}
+
 function handleCalcPositionInput(val) {
   const currentTeam = currentMatchScores[calcTeamIndex];
   if (!currentTeam || !currentTeam.isCommitted) {
@@ -2072,10 +2098,11 @@ function loadTeamIntoCalcForm(index) {
   }
   updateCalcPositionUI(rankToShow);
 
-  // Sync Quick Slots Bar and Prev Button State
+  // Sync Quick Slots Bar and Prev / Clear Button State
   populateCalcTeamDropdown();
   renderQuickSlotsBar();
   updateCalcPrevButtonState();
+  updateCalcClearButtonState();
 
   // Registered Players from tournament setup
   const headerTitle = document.getElementById('calcPlayersHeaderTitle');
@@ -2312,6 +2339,54 @@ function handleCalcPrevTeam() {
   updateCalcPrevButtonState();
 }
 
+function clearCalcScoreAtIndex(idx) {
+  const team = currentMatchScores[idx];
+  if (!team) return;
+  team.rank = null;
+  team.basePP = 0;
+  team.baseKills = 0;
+  team.kills = 0;
+  team.pp = 0;
+  team.total = 0;
+  team.booyah = 0;
+  team.isCommitted = false;
+
+  const histIdx = calcEnteredHistory.indexOf(idx);
+  if (histIdx !== -1) {
+    calcEnteredHistory.splice(histIdx, 1);
+    if (calcHistoryCursor !== -1) {
+      if (calcEnteredHistory.length === 0) {
+        calcHistoryCursor = -1;
+      } else if (calcHistoryCursor >= calcEnteredHistory.length) {
+        calcHistoryCursor = calcEnteredHistory.length - 1;
+      }
+    }
+  }
+}
+
+function handleCalcClearTeamScore() {
+  const currentTeam = currentMatchScores[calcTeamIndex];
+  if (!currentTeam) return;
+
+  clearCalcScoreAtIndex(calcTeamIndex);
+  activeDraftKills = '';
+  activeDraftRank = '';
+
+  const killsInput = document.getElementById('calcKillsInput');
+  if (killsInput) killsInput.value = '';
+  const posInput = document.getElementById('calcPositionInput');
+  if (posInput) posInput.value = '';
+
+  commitCurrentMatchScores();
+  renderCalcEnteredTable();
+  updateActiveTeamBanner();
+  updateCalcPositionUI('');
+  populateCalcTeamDropdown();
+  renderQuickSlotsBar();
+  updateCalcPrevButtonState();
+  updateCalcClearButtonState();
+}
+
 function navigateCalcTeam(delta) {
   if (delta < 0) {
     handleCalcPrevTeam();
@@ -2386,11 +2461,38 @@ function renderCalcEnteredTable() {
         <td style="text-align:center;">${pad2(item.pp || 0)}</td>
         <td style="text-align:center;font-weight:800;color:var(--purple);">${pad2(item.total || 0)}</td>
         <td style="text-align:center;">
-          <button type="button" style="background:transparent;border:none;color:var(--gray);cursor:pointer;" title="Edit Score" onclick="jumpToEditScore('${escapeHtml(item.name)}')">✏️</button>
+          <div style="display:inline-flex;align-items:center;gap:6px;">
+            <button type="button" style="background:transparent;border:none;color:var(--gray);cursor:pointer;" title="Edit Score" onclick="jumpToEditScore('${escapeHtml(item.name)}')">✏️</button>
+            ${(item.isCommitted || item.rank !== null || Number(item.kills) > 0) ? `<button type="button" style="background:transparent;border:none;color:#ef4444;cursor:pointer;" title="Remove Taken Position &amp; Kills" onclick="clearEnteredTeamScore('${escapeHtml(item.name)}')">🗑️</button>` : ''}
+          </div>
         </td>
       </tr>
     `;
   }).join('');
+}
+
+function clearEnteredTeamScore(teamName) {
+  const idx = currentMatchScores.findIndex(s => s.name.toUpperCase() === teamName.toUpperCase());
+  if (idx === -1) return;
+  clearCalcScoreAtIndex(idx);
+  commitCurrentMatchScores();
+  renderCalcEnteredTable();
+  if (idx === calcTeamIndex) {
+    activeDraftKills = '';
+    activeDraftRank = '';
+    const killsInput = document.getElementById('calcKillsInput');
+    if (killsInput) killsInput.value = '';
+    const posInput = document.getElementById('calcPositionInput');
+    if (posInput) posInput.value = '';
+    updateActiveTeamBanner();
+    updateCalcPositionUI('');
+  } else {
+    updateCalcPositionUI(document.getElementById('calcPositionInput')?.value || '');
+  }
+  populateCalcTeamDropdown();
+  renderQuickSlotsBar();
+  updateCalcPrevButtonState();
+  updateCalcClearButtonState();
 }
 
 function jumpToEditScore(teamName) {
@@ -3723,7 +3825,7 @@ function setupStudioDragAndDrop() {
     }, false);
   };
 
-  ['ps', 'slot'].forEach(prefix => {
+  ['ps', 'slot', 'cert'].forEach(prefix => {
     setupZone(`${prefix}LeftLogoDropzone`, handleStudioLeftLogo);
     setupZone(`${prefix}TournLogoDropzone`, handleStudioTournLogo);
     setupZone(`${prefix}RightLogoDropzone`, handleStudioRightLogo);
@@ -3955,9 +4057,20 @@ function renderSlotLogoPreviews() {
   renderLogoPreviewsForPrefix('slot', getSelectedSlotDesign());
 }
 
+function renderCertLogoPreviews() {
+  const design = getSelectedCertDesign();
+  renderLogoPreviewsForPrefix('cert', design);
+  const hasCrest = Boolean(design && design.logos && design.logos.crest && design.logos.crest.enabled !== false);
+  const crestCard = document.getElementById('certTournLogoCard');
+  const logosGrid = document.getElementById('certLogosGrid');
+  if (crestCard) crestCard.style.display = hasCrest ? '' : 'none';
+  if (logosGrid) logosGrid.classList.toggle('two-col', !hasCrest);
+}
+
 function renderAllStudioLogoPreviews() {
   renderStudioLogoPreviews();
   renderSlotLogoPreviews();
+  renderCertLogoPreviews();
 }
 
 // Aspect ratio fit helper for canvas drawing
@@ -4477,8 +4590,447 @@ function openEditCurrent() {
       openPointsStudioModal(activeTournamentId);
       goToStudioStage(2);
     }
+  } else if (lastGeneratedFrom === 'certificates') {
+    const overlay = document.getElementById('overlayCertificates');
+    if (overlay && document.getElementById('certStage2')) {
+      renderCertTemplateCards();
+      syncSelectedCardsInGrid('certTemplatesGrid', certSelectedTemplate);
+      renderCertLogoPreviews();
+      renderCertTop3Preview();
+      renderStudioSocialState('cert', getSelectedCertDesign());
+      goToCertStudioStage(2);
+      overlay.classList.add('show');
+    } else {
+      openCertificatesModal(activeTournamentId);
+      goToCertStudioStage(2);
+    }
   } else {
     openCalculateModal(activeTournamentId);
+  }
+}
+
+// ==========================================================================
+// 14. Certificates Studio (Top 3: Champions, Runner Up, Second Runner Up)
+// ==========================================================================
+let certSelectedTemplate = 'vanguard-green';
+let generatedCertItems = [];
+
+function getCertDesigns() {
+  return Array.isArray(window.CERTIFICATE_DESIGNS) ? window.CERTIFICATE_DESIGNS : [];
+}
+
+function getSelectedCertDesign() {
+  const designs = getCertDesigns();
+  return designs.find(d => d.id === certSelectedTemplate) || designs[0] || null;
+}
+
+function renderCertTemplateCards() {
+  const designs = getCertDesigns();
+  if (designs.length > 0 && !designs.some(d => d.id === certSelectedTemplate)) {
+    certSelectedTemplate = designs[0].id;
+  }
+  renderDesignCardsGrid({
+    gridId: 'certTemplatesGrid',
+    designs,
+    selectedId: certSelectedTemplate,
+    selectFnName: 'selectCertTemplate',
+    defaultBadge: 'Top 3 Certificates'
+  });
+}
+
+function goToCertStudioStage(stageNum) {
+  const stage1 = document.getElementById('certStage1');
+  const stage2 = document.getElementById('certStage2');
+  if (stage1) stage1.style.display = stageNum === 1 ? 'block' : 'none';
+  if (stage2) stage2.style.display = stageNum === 1 ? 'none' : 'block';
+  const modalBody = document.querySelector('#overlayCertificates .win-body');
+  if (modalBody) modalBody.scrollTop = 0;
+}
+
+function selectCertTemplate(templateId) {
+  certSelectedTemplate = templateId;
+  syncSelectedCardsInGrid('certTemplatesGrid', certSelectedTemplate);
+  renderCertLogoPreviews();
+  renderCertTop3Preview();
+  renderStudioSocialState('cert', getSelectedCertDesign());
+  goToCertStudioStage(2);
+}
+
+function getCertTop3Teams(t, scopeVal) {
+  if (!t) return [];
+  let scoredTeams = [];
+  if (!scopeVal || scopeVal === 'overall') {
+    scoredTeams = getOverallAggregatedTeams(t);
+  } else {
+    const matchIdx = parseInt(scopeVal, 10);
+    const m = (t.matches && t.matches[matchIdx]) ? t.matches[matchIdx] : null;
+    if (m && m.scores) {
+      scoredTeams = [...m.scores].sort((a, b) => {
+        if ((b.total || 0) !== (a.total || 0)) return (b.total || 0) - (a.total || 0);
+        if ((b.kills || 0) !== (a.kills || 0)) return (b.kills || 0) - (a.kills || 0);
+        return (b.booyah || 0) - (a.booyah || 0);
+      });
+    }
+  }
+
+  let list = scoredTeams.filter(team => team && team.name && team.name.trim() !== '');
+  if (list.length === 0 && t.teams && t.teams.length > 0) {
+    list = t.teams
+      .filter(team => team && team.name && team.name.trim() !== '')
+      .map(team => ({ name: team.name, booyah: 0, pp: 0, kills: 0, total: 0 }));
+  }
+  return list.slice(0, 3);
+}
+
+function renderCertTop3Preview() {
+  const container = document.getElementById('certTop3Preview');
+  if (!container) return;
+  const t = allTournaments.find(item => item.id === activeTournamentId);
+  const scopeSelect = document.getElementById('certMatchScopeSelect');
+  const scopeVal = scopeSelect ? scopeSelect.value : 'overall';
+  const top3 = getCertTop3Teams(t, scopeVal);
+  const rankLabels = ['1st • Champions', '2nd • Runner Up', '3rd • Second Runner Up'];
+
+  if (top3.length === 0) {
+    container.innerHTML = '<p style="text-align:center;padding:16px;color:var(--gray);grid-column:1 / -1;">No teams found. Add teams and calculate points first.</p>';
+    return;
+  }
+
+  container.innerHTML = top3.map((team, i) => `
+    <div class="cert-top3-row">
+      <span class="cert-rank-badge rank-${i + 1}">${rankLabels[i] || `#${i + 1}`}</span>
+      <div class="cert-top3-team">${escapeHtml(team.name)}</div>
+      <div class="cert-top3-stats">
+        <div class="cert-top3-stat"><span>Kills</span><strong>${Math.round(Number(team.kills) || 0)}</strong></div>
+        <div class="cert-top3-stat"><span>PP</span><strong>${Math.round(Number(team.pp) || 0)}</strong></div>
+        <div class="cert-top3-stat"><span>Total</span><strong>${Math.round(Number(team.total) || 0)}</strong></div>
+        <div class="cert-top3-stat"><span>Wins</span><strong>${Math.round(Number(team.booyah) || 0)}</strong></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openCertificatesModal(tournamentId) {
+  closeAllModals();
+  const targetId = tournamentId || activeTournamentId || (allTournaments && allTournaments.length > 0 ? allTournaments[0].id : null);
+  if (!targetId) return;
+  activeTournamentId = targetId;
+
+  const t = allTournaments.find(item => item.id === targetId);
+  if (!t) return;
+
+  const titleEl = document.getElementById('certModalTitle');
+  if (titleEl) titleEl.textContent = `Certificates Studio: ${t.name}`;
+
+  renderCertTemplateCards();
+  goToCertStudioStage(1);
+  syncSelectedCardsInGrid('certTemplatesGrid', certSelectedTemplate);
+
+  const scopeSelect = document.getElementById('certMatchScopeSelect');
+  if (scopeSelect) {
+    let opts = `<option value="overall" selected>🏆 Overall Standings (All Matches Combined)</option>`;
+    if (t.matches && t.matches.length > 0) {
+      t.matches.forEach((m, idx) => {
+        const matchTitle = m.name || `Match ${idx + 1}`;
+        opts += `<option value="${idx}">🎯 ${escapeHtml(matchTitle)}</option>`;
+      });
+    }
+    scopeSelect.innerHTML = opts;
+    scopeSelect.value = 'overall';
+  }
+
+  renderCertLogoPreviews();
+  loadSavedSocialsIntoInputs('certSocialInstagram', 'certSocialYoutube', 'certSocialDiscord');
+  renderStudioSocialState('cert', getSelectedCertDesign());
+  renderCertTop3Preview();
+
+  const overlay = document.getElementById('overlayCertificates');
+  if (overlay) overlay.classList.add('show');
+}
+
+function drawWrappedFittedText(ctx, rawText, cfg) {
+  if (!cfg || cfg.enabled === false) return;
+  const text = (cfg.uppercase ? String(rawText || '').toUpperCase() : String(rawText || '')).trim();
+  if (!text) return;
+
+  const maxW = cfg.maxWidth || 300;
+  const maxH = cfg.maxHeight || 200;
+  const minSize = cfg.minFontSize || 20;
+  const lineRatio = cfg.lineHeight || 1.15;
+  const weight = cfg.weight || 800;
+  const family = cfg.font || 'Oswald';
+  const stylePrefix = cfg.italic ? 'italic ' : '';
+
+  let size = cfg.fontSize || 52;
+  let lines = [text];
+
+  while (size >= minSize) {
+    ctx.font = `${stylePrefix}${weight} ${size}px '${family}', sans-serif`;
+    const words = text.split(/\s+/).filter(Boolean);
+    const wrapped = [];
+    let current = '';
+
+    for (const w of words) {
+      const candidate = current ? `${current} ${w}` : w;
+      if (ctx.measureText(candidate).width <= maxW) {
+        current = candidate;
+      } else {
+        if (current) wrapped.push(current);
+        current = w;
+      }
+    }
+    if (current) wrapped.push(current);
+
+    const widest = wrapped.reduce((m, line) => Math.max(m, ctx.measureText(line).width), 0);
+    const totalH = wrapped.length * (size * lineRatio);
+
+    if ((widest <= maxW && totalH <= maxH) || size === minSize) {
+      lines = wrapped;
+      break;
+    }
+    size -= 2;
+  }
+
+  ctx.save();
+  ctx.fillStyle = cfg.color || '#0b0b0b';
+  ctx.textAlign = cfg.align || 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `${stylePrefix}${weight} ${size}px '${family}', sans-serif`;
+
+  const stepY = size * lineRatio;
+  const startY = cfg.y - ((lines.length - 1) * stepY) / 2;
+  lines.forEach((line, idx) => {
+    ctx.fillText(line, cfg.x, startY + idx * stepY, maxW);
+  });
+  ctx.restore();
+}
+
+function drawCertificateStatField(ctx, cfg, val) {
+  if (!cfg || cfg.enabled === false) return;
+  const text = String(Math.round(Number(val) || 0));
+  const weight = cfg.weight || 800;
+  const family = cfg.font || 'Oswald';
+  const stylePrefix = cfg.italic ? 'italic ' : '';
+  let size = cfg.fontSize || 44;
+
+  ctx.save();
+  ctx.fillStyle = cfg.color || '#0b0b0b';
+  ctx.textAlign = cfg.align || 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `${stylePrefix}${weight} ${size}px '${family}', sans-serif`;
+  while (ctx.measureText(text).width > (cfg.maxWidth || 90) && size > 14) {
+    size -= 2;
+    ctx.font = `${stylePrefix}${weight} ${size}px '${family}', sans-serif`;
+  }
+  ctx.fillText(text, cfg.x, cfg.y);
+  ctx.restore();
+}
+
+async function renderSingleCertificateCanvas(design, rankNum, team, igVal, ytVal, dcVal) {
+  const rankImgPath = (design.rankImages && design.rankImages[rankNum]) || design.previewImage;
+  const canvasW = design.width || 819;
+  const canvasH = design.height || 1024;
+  const canvas = document.getElementById('workCanvas');
+  canvas.width = canvasW;
+  canvas.height = canvasH;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvasW, canvasH);
+
+  const bgImg = await loadImg(resolveAssetUrl(rankImgPath));
+  ctx.drawImage(bgImg, 0, 0, canvasW, canvasH);
+
+  await drawStudioLogos(ctx, design.logos);
+
+  const fields = design.fields || {};
+  drawWrappedFittedText(ctx, team.name || '', fields.teamName);
+  drawCertificateStatField(ctx, fields.kills, team.kills);
+  drawCertificateStatField(ctx, fields.pp, team.pp);
+  drawCertificateStatField(ctx, fields.total, team.total);
+  drawCertificateStatField(ctx, fields.wins, team.booyah);
+
+  drawSocialFooter(ctx, design.socials, canvasW, igVal, ytVal, dcVal);
+
+  const rankSlugMap = { 1: 'champions', 2: 'runner-up', 3: 'second-runner-up' };
+  const rankLabelMap = { 1: '1st • Champions', 2: '2nd • Runner Up', 3: '3rd • Second Runner Up' };
+  const safeTeamSlug = (team.name || `rank-${rankNum}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const filename = `certificate-${rankNum}-${rankSlugMap[rankNum] || 'winner'}-${safeTeamSlug}.png`;
+  const dataUrl = canvas.toDataURL('image/png');
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+
+  return {
+    rank: rankNum,
+    rankLabel: rankLabelMap[rankNum] || `Rank #${rankNum}`,
+    teamName: team.name || '',
+    filename,
+    dataUrl,
+    blob
+  };
+}
+
+async function generateCertificatesGraphics() {
+  const t = allTournaments.find(item => item.id === activeTournamentId);
+  if (!t) return;
+
+  const design = getSelectedCertDesign();
+  if (!design) {
+    alert('No certificate design found in certificate-designs.js.');
+    return;
+  }
+
+  const scopeSelect = document.getElementById('certMatchScopeSelect');
+  const scopeVal = scopeSelect ? scopeSelect.value : 'overall';
+  const top3 = getCertTop3Teams(t, scopeVal);
+  if (top3.length === 0) {
+    alert('No teams available to generate certificates.');
+    return;
+  }
+
+  await ensureFonts();
+  const { igVal, ytVal, dcVal } = readAndSaveSocialInputs('certSocialInstagram', 'certSocialYoutube', 'certSocialDiscord');
+
+  generatedCertItems = [];
+  try {
+    for (let i = 0; i < top3.length; i++) {
+      const item = await renderSingleCertificateCanvas(design, i + 1, top3[i], igVal, ytVal, dcVal);
+      generatedCertItems.push(item);
+    }
+  } catch (err) {
+    console.error('Certificate generation failed:', err);
+    alert('Could not generate certificate image. Run sync-designs.bat if opening offline via file://.');
+    return;
+  }
+
+  lastGeneratedFrom = 'certificates';
+
+  const titleEl = document.getElementById('certResultTitle');
+  if (titleEl) titleEl.textContent = `${t.name} — Top ${generatedCertItems.length} Certificates`;
+
+  const gridEl = document.getElementById('certResultsGrid');
+  if (gridEl) {
+    gridEl.innerHTML = generatedCertItems.map((item, idx) => `
+      <div class="cert-result-card">
+        <div class="cert-result-head">
+          <span class="cert-rank-badge rank-${item.rank}">${escapeHtml(item.rankLabel)}</span>
+          <span class="cert-result-team">${escapeHtml(item.teamName)}</span>
+        </div>
+        <img src="${item.dataUrl}" class="cert-result-img" alt="${escapeHtml(item.rankLabel)} - ${escapeHtml(item.teamName)}">
+        <button type="button" class="btn btn-primary btn-sm" onclick="downloadCertItem(${idx}, this)">
+          Download PNG
+        </button>
+      </div>
+    `).join('');
+  }
+
+  const dlAllBtn = document.getElementById('btnDownloadAllCerts');
+  if (dlAllBtn) {
+    dlAllBtn.textContent = `Download All ${generatedCertItems.length} PNGs`;
+    dlAllBtn.style.display = generatedCertItems.length > 1 ? '' : 'none';
+  }
+
+  closeAllModals();
+  const resOverlay = document.getElementById('overlayCertResult');
+  if (resOverlay) resOverlay.classList.add('show');
+}
+
+function dataUrlToBlob(dataUrl) {
+  if (!dataUrl || typeof dataUrl !== 'string') return null;
+  const parts = dataUrl.split(',');
+  if (parts.length < 2) return null;
+  const mimeMatch = parts[0].match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+  const binStr = atob(parts[1]);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) {
+    bytes[i] = binStr.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+function triggerCertBrowserDownload(item) {
+  const blob = item.blob || dataUrlToBlob(item.dataUrl);
+  let href = item.dataUrl;
+  let objUrl = null;
+  if (blob) {
+    objUrl = URL.createObjectURL(blob);
+    href = objUrl;
+  }
+
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = item.filename || 'certificate.png';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+
+  setTimeout(() => {
+    a.remove();
+    if (objUrl) URL.revokeObjectURL(objUrl);
+  }, 2000);
+}
+
+async function downloadCertItem(idx, btnEl) {
+  const item = generatedCertItems[idx];
+  if (!item) return;
+
+  const origText = btnEl ? btnEl.textContent : '';
+  if (downloadsCap) {
+    const blob = item.blob || dataUrlToBlob(item.dataUrl);
+    if (blob) {
+      if (btnEl) { btnEl.textContent = 'Saving…'; btnEl.disabled = true; }
+      try {
+        await downloadsCap.save({ filename: item.filename, data: blob });
+        if (btnEl) btnEl.textContent = 'Saved ✓';
+        setTimeout(() => { if (btnEl) { btnEl.textContent = origText; btnEl.disabled = false; } }, 1600);
+        return;
+      } catch (err) {
+        if (err && err.code === 'declined') {
+          if (btnEl) { btnEl.textContent = origText; btnEl.disabled = false; }
+          return;
+        }
+      }
+    }
+  }
+
+  triggerCertBrowserDownload(item);
+  if (btnEl) {
+    btnEl.textContent = 'Downloaded ✓';
+    setTimeout(() => { btnEl.textContent = origText; btnEl.disabled = false; }, 1400);
+  }
+}
+
+async function downloadAllCertItems() {
+  if (!generatedCertItems || generatedCertItems.length === 0) return;
+  const btn = document.getElementById('btnDownloadAllCerts');
+  const origText = btn ? btn.textContent : '';
+
+  if (downloadsCap) {
+    if (btn) { btn.textContent = 'Saving…'; btn.disabled = true; }
+    for (let i = 0; i < generatedCertItems.length; i++) {
+      const item = generatedCertItems[i];
+      const blob = item.blob || dataUrlToBlob(item.dataUrl);
+      if (blob) {
+        try {
+          await downloadsCap.save({ filename: item.filename, data: blob });
+        } catch (err) {
+          if (err && err.code === 'declined') break;
+          triggerCertBrowserDownload(item);
+        }
+      } else {
+        triggerCertBrowserDownload(item);
+      }
+    }
+    if (btn) {
+      btn.textContent = 'Saved All ✓';
+      setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 1600);
+    }
+    return;
+  }
+
+  // Trigger synchronously inside the user click event so browsers don't block multi-downloads
+  generatedCertItems.forEach((item) => triggerCertBrowserDownload(item));
+  if (btn) {
+    btn.textContent = 'Downloaded All ✓';
+    setTimeout(() => { btn.textContent = origText; }, 1600);
   }
 }
 
