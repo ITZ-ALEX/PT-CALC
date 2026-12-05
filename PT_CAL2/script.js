@@ -4244,13 +4244,16 @@ async function renderStudioPointsTableGraphic() {
   const pad2 = (n) => String(n !== undefined && n !== null && n !== '' ? n : '0').padStart(2, '0');
   const tableCfg = design.table || {};
   const rowCenters = tableCfg.rowCenters || [];
+  const rowOverrides = tableCfg.rowOverrides || {};
   const maxTeams = tableCfg.maxTeams || rowCenters.length || 12;
   const cols = tableCfg.columns || {};
   const defaultColor = tableCfg.color || '#ffffff';
   const defaultFont = tableCfg.font || 'Poppins';
 
-  const drawCell = (colCfg, text, cy) => {
-    if (!colCfg) return;
+  const drawCell = (colCfg, text, defaultCy) => {
+    if (!colCfg || colCfg.enabled === false) return;
+    const cy = colCfg.y !== undefined ? colCfg.y : defaultCy;
+    if (cy === undefined) return;
     ctx.fillStyle = colCfg.color || defaultColor;
     ctx.textAlign = colCfg.align || 'center';
     ctx.textBaseline = 'middle';
@@ -4268,20 +4271,35 @@ async function renderStudioPointsTableGraphic() {
   };
 
   teamsToRender.slice(0, maxTeams).forEach((team, idx) => {
-    const cy = rowCenters[idx];
-    if (cy === undefined) return;
-    if (cols.rank && cols.rank.enabled) drawCell(cols.rank, pad2(idx + 1), cy);
-    if (cols.name) {
+    const rowOverride = rowOverrides[idx] || null;
+    const cy = (rowOverride && rowOverride.cy !== undefined) ? rowOverride.cy : rowCenters[idx];
+    if (cy === undefined && !rowOverride) return;
+
+    const getCol = (key) => {
+      const base = cols[key];
+      const ov = rowOverride && rowOverride.columns && rowOverride.columns[key];
+      if (!base && !ov) return null;
+      return ov ? { ...(base || {}), ...ov } : base;
+    };
+
+    const rankCol = getCol('rank');
+    if (rankCol && rankCol.enabled) drawCell(rankCol, pad2(idx + 1), cy);
+
+    const nameCol = getCol('name');
+    if (nameCol) {
       const rawName = team.name || '';
-      drawCell(cols.name, cols.name.uppercase === false ? rawName : rawName.toUpperCase(), cy);
+      drawCell(nameCol, nameCol.uppercase === false ? rawName : rawName.toUpperCase(), cy);
     }
-    if (cols.booyah) {
+
+    const booyahCol = getCol('booyah');
+    if (booyahCol) {
       const booyahNum = Number(team.booyah) || 0;
-      if (!cols.booyah.hideZero || booyahNum > 0) drawCell(cols.booyah, pad2(team.booyah), cy);
+      if (!booyahCol.hideZero || booyahNum > 0) drawCell(booyahCol, pad2(team.booyah), cy);
     }
-    drawCell(cols.pp, pad2(team.pp), cy);
-    drawCell(cols.kills, pad2(team.kills), cy);
-    drawCell(cols.total, pad2(team.total), cy);
+
+    drawCell(getCol('pp'), pad2(team.pp), cy);
+    drawCell(getCol('kills'), pad2(team.kills), cy);
+    drawCell(getCol('total'), pad2(team.total), cy);
   });
 
   // 4. Socials & Export

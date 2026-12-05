@@ -66,5 +66,61 @@ window.HIDDEN_POINTS_TABLE_DESIGNS = [
     socials: {
       enabled: false
     }
+  },
+
+  // --------------------------------------------------------------------------
+  // HIDDEN DESIGN: Torture Esports - Overall Standing (Code: TORTURE123)
+  // --------------------------------------------------------------------------
+  {
+    id: 'torture-overall',
+    name: 'Torture Esports — Overall Standing',
+    badge: 'Hidden • 12 Teams',
+    accessCode: 'TORTURE123',
+    resolutionLabel: '614 × 768',
+    width: 614,
+    height: 768,
+
+    previewImage: 'hidden-designs/torture-overall/preview.webp',
+    blankImage: 'hidden-designs/torture-overall/blank.webp',
+
+    logos: {
+      left: { enabled: false, cx: 0, cy: 0, maxW: 0, maxH: 0, defaultImage: null },
+      right: { enabled: false, cx: 0, cy: 0, maxW: 0, maxH: 0, defaultImage: null },
+      crest: { enabled: false, cx: 0, cy: 0, maxW: 0, maxH: 0, defaultImage: null }
+    },
+
+    headings: {
+      subHeading: { enabled: false },
+      mainHeading: { enabled: false }
+    },
+
+    table: {
+      maxTeams: 12,
+      rowCenters: [167, 289.5, 329, 368.5, 408, 448, 487.5, 527, 567, 607, 646, 686],
+      color: '#ffffff',
+      font: 'Poppins',
+      columns: {
+        name: { x: 254, maxWidth: 215, fontSize: 14, weight: 700, align: 'center', uppercase: true },
+        booyah: { x: 396.5, maxWidth: 36, fontSize: 14, weight: 700, align: 'center', hideZero: false },
+        pp: { x: 443.5, maxWidth: 36, fontSize: 14, weight: 700, align: 'center' },
+        kills: { x: 490.5, maxWidth: 36, fontSize: 14, weight: 700, align: 'center' },
+        total: { x: 540, maxWidth: 40, fontSize: 14, weight: 800, align: 'center' }
+      },
+      rowOverrides: {
+        0: {
+          columns: {
+            name: { x: 478, y: 167, maxWidth: 126, fontSize: 14, weight: 800, color: '#141414', align: 'center', uppercase: true },
+            booyah: { x: 400, y: 231, maxWidth: 26, fontSize: 14, weight: 800, color: '#141414', align: 'center', hideZero: false },
+            pp: { x: 440.5, y: 231, maxWidth: 26, fontSize: 14, weight: 800, color: '#141414', align: 'center' },
+            kills: { x: 480.5, y: 231, maxWidth: 26, fontSize: 14, weight: 800, color: '#141414', align: 'center' },
+            total: { x: 520.5, y: 231, maxWidth: 26, fontSize: 14, weight: 800, color: '#141414', align: 'center' }
+          }
+        }
+      }
+    },
+
+    socials: {
+      enabled: false
+    }
   }
 ];
