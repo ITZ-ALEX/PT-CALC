@@ -5878,3 +5878,183 @@ select option,
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   Disabled Logo / Social States & Custom PT View
+   ========================================================================== */
+.ps-logo-card.is-disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.ps-logo-card.is-disabled:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.ps-logo-card.is-disabled .ps-logo-dropzone {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ps-disabled-notice {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+  background: var(--bg-inset);
+  color: var(--gray);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ps-custom-pt-visual {
+  background: linear-gradient(145deg, rgba(101, 44, 212, 0.16), rgba(88, 101, 242, 0.14)) !important;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px !important;
+  text-align: center;
+}
+
+.ps-custom-pt-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(101, 44, 212, 0.18);
+  border: 1px solid rgba(101, 44, 212, 0.35);
+  color: var(--theme-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ps-custom-pt-headline {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.3px;
+}
+
+.ps-custom-pt-sub {
+  font-size: 12px;
+  color: var(--gray);
+  line-height: 1.45;
+  max-width: 210px;
+}
+
+.ps-custom-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.ps-custom-option-card {
+  background: var(--bg-inset);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-custom-option-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--theme-accent);
+}
+
+.ps-custom-option-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ps-custom-option-desc {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--gray);
+  line-height: 1.5;
+}
+
+.ps-discord-contact-box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(88, 101, 242, 0.1);
+  border: 1px solid rgba(88, 101, 242, 0.28);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ps-discord-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #5865f2;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.ps-discord-link:hover {
+  background: #4752c4;
+  transform: translateY(-1px);
+}
+
+.ps-code-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.ps-code-input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ps-code-success {
+  color: #10b981;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-top: 6px;
+  background: rgba(16, 185, 129, 0.12);
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-left: 3px solid #10b981;
+}
+
+@media (max-width: 768px) {
+  .ps-custom-options-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ps-custom-pt-visual {
+    padding: 12px !important;
+    gap: 6px;
+  }
+
+  .ps-custom-pt-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ps-custom-pt-headline {
+    font-size: 13px;
+  }
+
+  .ps-custom-pt-sub {
+    font-size: 10.5px;
+  }
+}

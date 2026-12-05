@@ -3132,6 +3132,7 @@ function selectSlotTemplate(templateId) {
   slotSelectedTemplate = templateId;
   syncSelectedCardsInGrid('slotTemplatesGrid', slotSelectedTemplate);
   renderSlotLogoPreviews();
+  renderStudioSocialState('slot', getSelectedSlotDesign());
   goToSlotStudioStage(2);
 }
 
@@ -3156,6 +3157,7 @@ function openSlotListModal(tournamentId) {
   }
   renderSlotLogoPreviews();
   loadSavedSocialsIntoInputs('slotSocialInstagram', 'slotSocialYoutube', 'slotSocialDiscord');
+  renderStudioSocialState('slot', getSelectedSlotDesign());
 
   const container = document.getElementById('slotRosterList');
   const teams = [...(t.teams || [])].sort((a, b) => a.slot - b.slot);
@@ -3266,7 +3268,7 @@ function fitText(ctx, text, x, y, maxWidth, baseSize, weight, family, letterSpac
   let size = baseSize;
   const spacing = Number(letterSpacing) || 0;
   ctx.font = `${weight} ${size}px '${family}', sans-serif`;
-  while (measureSpacedText(ctx, text, spacing) > maxWidth && size > 14) {
+  while (measureSpacedText(ctx, text, spacing) > maxWidth && size > 10) {
     size -= 1;
     ctx.font = `${weight} ${size}px '${family}', sans-serif`;
   }
@@ -3320,14 +3322,23 @@ let studioRightLogo = null;
 let studioTournLogo = null;
 let studioLogoScales = { left: 100, right: 100, crest: 100 };
 let studioSelectedTemplate = 'vanguard';
+let unlockedHiddenDesignIds = new Set();
 
 function getPointsDesigns() {
   return Array.isArray(window.POINTS_TABLE_DESIGNS) ? window.POINTS_TABLE_DESIGNS : [];
 }
 
+function getHiddenPointsDesigns() {
+  return Array.isArray(window.HIDDEN_POINTS_TABLE_DESIGNS) ? window.HIDDEN_POINTS_TABLE_DESIGNS : [];
+}
+
+function getUnlockedHiddenPointsDesigns() {
+  return getHiddenPointsDesigns().filter(d => unlockedHiddenDesignIds.has(d.id));
+}
+
 function getSelectedPointsDesign() {
-  const designs = getPointsDesigns();
-  return designs.find(d => d.id === studioSelectedTemplate) || designs[0] || null;
+  const designs = [...getPointsDesigns(), ...getUnlockedHiddenPointsDesigns()];
+  return designs.find(d => d.id === studioSelectedTemplate) || getPointsDesigns()[0] || null;
 }
 
 function resolveAssetUrl(path) {
@@ -3348,6 +3359,7 @@ function syncSelectedCardsInGrid(gridId, selectedId) {
 
 function syncSelectedTemplateCards() {
   syncSelectedCardsInGrid('psTemplatesGrid', studioSelectedTemplate);
+  syncSelectedCardsInGrid('psHiddenTemplatesGrid', studioSelectedTemplate);
 }
 
 function renderDesignCardsGrid({ gridId, designs, selectedId, selectFnName, defaultBadge }) {
@@ -3389,7 +3401,8 @@ function renderDesignCardsGrid({ gridId, designs, selectedId, selectFnName, defa
 
 function renderStudioTemplateCards() {
   const designs = getPointsDesigns();
-  if (designs.length > 0 && !designs.some(d => d.id === studioSelectedTemplate)) {
+  const allAvail = [...designs, ...getUnlockedHiddenPointsDesigns()];
+  if (designs.length > 0 && !allAvail.some(d => d.id === studioSelectedTemplate)) {
     studioSelectedTemplate = designs[0].id;
   }
   renderDesignCardsGrid({
@@ -3399,6 +3412,114 @@ function renderStudioTemplateCards() {
     selectFnName: 'selectPointsTemplate',
     defaultBadge: '12 Teams'
   });
+
+  const grid = document.getElementById('psTemplatesGrid');
+  if (grid) {
+    grid.insertAdjacentHTML('beforeend', `
+      <div class="ps-template-card ps-custom-pt-card" onclick="openCustomPTView()">
+        <div class="ps-template-img-wrap ps-custom-pt-visual">
+          <span class="ps-spec-pill">CUSTOM / CODE</span>
+          <div class="ps-custom-pt-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div class="ps-custom-pt-headline">Custom PT</div>
+          <div class="ps-custom-pt-sub">Request a custom design or enter your access code</div>
+        </div>
+        <div class="ps-template-info">
+          <div class="ps-template-title-row">
+            <span class="ps-template-name">Custom PT</span>
+            <span class="ps-template-mode-badge">Private / VIP</span>
+          </div>
+          <button type="button" class="btn btn-primary ps-btn-choose" onclick="event.stopPropagation(); openCustomPTView()">
+            Open Custom PT &rarr;
+          </button>
+        </div>
+      </div>
+    `);
+  }
+}
+
+function renderUnlockedHiddenTemplates() {
+  const wrap = document.getElementById('psHiddenDesignsWrap');
+  const unlocked = getUnlockedHiddenPointsDesigns();
+  if (!wrap) return;
+  if (unlocked.length === 0) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  renderDesignCardsGrid({
+    gridId: 'psHiddenTemplatesGrid',
+    designs: unlocked,
+    selectedId: studioSelectedTemplate,
+    selectFnName: 'selectPointsTemplate',
+    defaultBadge: 'Hidden • 12 Teams'
+  });
+}
+
+function openCustomPTView() {
+  const stage1 = document.getElementById('psStage1');
+  const stage2 = document.getElementById('psStage2');
+  const customView = document.getElementById('psCustomView');
+  if (stage1) stage1.style.display = 'none';
+  if (stage2) stage2.style.display = 'none';
+  if (customView) customView.style.display = 'block';
+
+  const errEl = document.getElementById('psCustomCodeError');
+  const succEl = document.getElementById('psCustomCodeSuccess');
+  if (errEl) errEl.style.display = 'none';
+  if (succEl) succEl.style.display = 'none';
+
+  renderUnlockedHiddenTemplates();
+
+  const modalBody = document.querySelector('#overlayPointsStudio .win-body');
+  if (modalBody) modalBody.scrollTop = 0;
+
+  const codeInput = document.getElementById('psCustomCodeInput');
+  if (codeInput) setTimeout(() => codeInput.focus(), 40);
+}
+
+function unlockHiddenPointsDesign() {
+  const input = document.getElementById('psCustomCodeInput');
+  const errEl = document.getElementById('psCustomCodeError');
+  const succEl = document.getElementById('psCustomCodeSuccess');
+  if (!input) return;
+
+  const code = input.value.trim();
+  if (!code) {
+    if (errEl) {
+      errEl.textContent = 'Please enter an access code.';
+      errEl.style.display = 'block';
+    }
+    if (succEl) succEl.style.display = 'none';
+    return;
+  }
+
+  const hiddenDesigns = getHiddenPointsDesigns();
+  const matches = hiddenDesigns.filter(d => {
+    const expected = String(d.accessCode || '').trim();
+    return expected && expected.toLowerCase() === code.toLowerCase();
+  });
+
+  if (matches.length === 0) {
+    if (errEl) {
+      errEl.textContent = 'Invalid code. Please check your access code and try again.';
+      errEl.style.display = 'block';
+    }
+    if (succEl) succEl.style.display = 'none';
+    return;
+  }
+
+  matches.forEach(d => unlockedHiddenDesignIds.add(d.id));
+  if (errEl) errEl.style.display = 'none';
+  if (succEl) {
+    succEl.textContent = `Unlocked ${matches.length} hidden design${matches.length > 1 ? 's' : ''}! Select below to customize.`;
+    succEl.style.display = 'block';
+  }
+  renderUnlockedHiddenTemplates();
 }
 
 function loadSavedSocialsIntoInputs(igId, ytId, dcId) {
@@ -3429,6 +3550,8 @@ function readAndSaveSocialInputs(igId, ytId, dcId) {
 function goToStudioStage(stageNum) {
   const stage1 = document.getElementById('psStage1');
   const stage2 = document.getElementById('psStage2');
+  const customView = document.getElementById('psCustomView');
+  if (customView) customView.style.display = 'none';
   if (stageNum === 1) {
     if (stage1) stage1.style.display = 'block';
     if (stage2) stage2.style.display = 'none';
@@ -3443,7 +3566,10 @@ function goToStudioStage(stageNum) {
 function selectPointsTemplate(templateId) {
   studioSelectedTemplate = templateId;
   syncSelectedTemplateCards();
+  const design = getSelectedPointsDesign();
   renderStudioLogoPreviews();
+  renderStudioHeadingState(design);
+  renderStudioSocialState('ps', design);
   goToStudioStage(2);
 }
 
@@ -3498,6 +3624,9 @@ function openPointsStudioModal(tournamentId) {
 
   // Load saved social handles from localStorage
   loadSavedSocialsIntoInputs('psSocialInstagram', 'psSocialYoutube', 'psSocialDiscord');
+  const currentDesign = getSelectedPointsDesign();
+  renderStudioHeadingState(currentDesign);
+  renderStudioSocialState('ps', currentDesign);
 
   const overlay = document.getElementById('overlayPointsStudio');
   if (overlay) overlay.classList.add('show');
@@ -3571,6 +3700,8 @@ function setupStudioDragAndDrop() {
       zone.addEventListener(name, (e) => {
         e.preventDefault();
         e.stopPropagation();
+        const card = zone.closest('.ps-logo-card');
+        if (card && card.classList.contains('is-disabled')) return;
         zone.classList.add('drag-active');
       }, false);
     });
@@ -3584,6 +3715,8 @@ function setupStudioDragAndDrop() {
     });
 
     zone.addEventListener('drop', (e) => {
+      const card = zone.closest('.ps-logo-card');
+      if (card && card.classList.contains('is-disabled')) return;
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
         fileHandler(e.dataTransfer.files[0]);
       }
@@ -3623,16 +3756,15 @@ function resetStudioLogoScale(slotKey) {
   setStudioLogoScale(slotKey, 100);
 }
 
-function renderStudioLogoSlot({ previewId, removeBtnId, cardId, slotKey, stateValue, logoCfg, altText, emptyText, emptyHint, isProminent, iconSvg }) {
+function renderStudioLogoSlot({ previewId, removeBtnId, cardId, inputId, dropzoneId, slotKey, stateValue, logoCfg, altText, emptyText, emptyHint, isProminent, iconSvg }) {
   const previewEl = document.getElementById(previewId);
   const btnRemove = document.getElementById(removeBtnId);
   const cardEl = document.getElementById(cardId);
+  const inputEl = inputId ? document.getElementById(inputId) : null;
+  const dropzoneEl = dropzoneId ? document.getElementById(dropzoneId) : null;
   if (!previewEl) return;
 
-  const displaySrc = resolveStudioLogoSrc(stateValue, logoCfg);
-  const isDefault = Boolean(stateValue === null && logoCfg && logoCfg.defaultImage);
-  const scaleVal = studioLogoScales[slotKey] || 100;
-
+  const isEnabled = Boolean(logoCfg && logoCfg.enabled !== false);
   let sizeWrap = cardEl ? cardEl.querySelector('.ps-logo-size-wrap') : null;
   if (cardEl && !sizeWrap) {
     sizeWrap = document.createElement('div');
@@ -3641,6 +3773,41 @@ function renderStudioLogoSlot({ previewId, removeBtnId, cardId, slotKey, stateVa
     if (actionsEl) cardEl.insertBefore(sizeWrap, actionsEl);
     else cardEl.appendChild(sizeWrap);
   }
+
+  if (!isEnabled) {
+    if (cardEl) {
+      cardEl.classList.add('is-disabled');
+      cardEl.classList.remove('has-logo');
+    }
+    if (inputEl) inputEl.disabled = true;
+    if (dropzoneEl) dropzoneEl.style.pointerEvents = 'none';
+    if (btnRemove) btnRemove.style.display = 'none';
+    if (sizeWrap) {
+      sizeWrap.style.display = 'none';
+      sizeWrap.innerHTML = '';
+    }
+    previewEl.innerHTML = `
+      <div class="ps-dropzone-empty">
+        <div class="ps-dropzone-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <span class="ps-dropzone-text">Disabled</span>
+        <span class="ps-dropzone-hint">Not enabled for this design</span>
+      </div>
+    `;
+    return;
+  }
+
+  if (cardEl) cardEl.classList.remove('is-disabled');
+  if (inputEl) inputEl.disabled = false;
+  if (dropzoneEl) dropzoneEl.style.pointerEvents = '';
+
+  const displaySrc = resolveStudioLogoSrc(stateValue, logoCfg);
+  const isDefault = Boolean(stateValue === null && logoCfg && logoCfg.defaultImage);
+  const scaleVal = studioLogoScales[slotKey] || 100;
 
   if (displaySrc) {
     previewEl.innerHTML = `
@@ -3705,6 +3872,8 @@ function renderLogoPreviewsForPrefix(prefix, design) {
     previewId: `${prefix}LeftLogoPreview`,
     removeBtnId: `${prefix}BtnRemoveLeftLogo`,
     cardId: `${prefix}LeftLogoCard`,
+    inputId: `${prefix}LeftLogoInput`,
+    dropzoneId: `${prefix}LeftLogoDropzone`,
     slotKey: 'left',
     stateValue: studioLeftLogo,
     logoCfg: logosCfg.left,
@@ -3719,6 +3888,8 @@ function renderLogoPreviewsForPrefix(prefix, design) {
     previewId: `${prefix}RightLogoPreview`,
     removeBtnId: `${prefix}BtnRemoveRightLogo`,
     cardId: `${prefix}RightLogoCard`,
+    inputId: `${prefix}RightLogoInput`,
+    dropzoneId: `${prefix}RightLogoDropzone`,
     slotKey: 'right',
     stateValue: studioRightLogo,
     logoCfg: logosCfg.right,
@@ -3733,6 +3904,8 @@ function renderLogoPreviewsForPrefix(prefix, design) {
     previewId: `${prefix}TournLogoPreview`,
     removeBtnId: `${prefix}BtnRemoveTournLogo`,
     cardId: `${prefix}TournLogoCard`,
+    inputId: `${prefix}TournLogoInput`,
+    dropzoneId: `${prefix}TournLogoDropzone`,
     slotKey: 'crest',
     stateValue: studioTournLogo,
     logoCfg: logosCfg.crest,
@@ -3741,6 +3914,36 @@ function renderLogoPreviewsForPrefix(prefix, design) {
     emptyHint: 'Centerpiece (Transparent PNG recommended)',
     isProminent: true,
     iconSvg: starIcon
+  });
+}
+
+function renderStudioHeadingState(design) {
+  const headingsCfg = (design && design.headings) || {};
+  const subEnabled = !headingsCfg.subHeading || headingsCfg.subHeading.enabled !== false;
+  const mainEnabled = !headingsCfg.mainHeading || headingsCfg.mainHeading.enabled !== false;
+
+  const subField = document.getElementById('psSubHeadingField');
+  const mainField = document.getElementById('psMainHeadingField');
+  const subInput = document.getElementById('psSubHeadingInput');
+  const mainInput = document.getElementById('psMainHeadingInput');
+
+  if (subField) subField.style.display = subEnabled ? '' : 'none';
+  if (mainField) mainField.style.display = mainEnabled ? '' : 'none';
+  if (subInput) subInput.disabled = !subEnabled;
+  if (mainInput) mainInput.disabled = !mainEnabled;
+}
+
+function renderStudioSocialState(prefix, design) {
+  const isEnabled = !design || !design.socials || design.socials.enabled !== false;
+  const gridEl = document.getElementById(`${prefix}SocialsGrid`);
+  const noticeEl = document.getElementById(`${prefix}SocialsDisabledNotice`);
+  const inputIds = [`${prefix}SocialInstagram`, `${prefix}SocialYoutube`, `${prefix}SocialDiscord`];
+
+  if (gridEl) gridEl.style.display = isEnabled ? 'grid' : 'none';
+  if (noticeEl) noticeEl.style.display = isEnabled ? 'none' : 'block';
+  inputIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !isEnabled;
   });
 }
 
@@ -3847,7 +4050,7 @@ async function drawStudioLogos(ctx, logosCfg) {
     { key: 'crest', stateValue: studioTournLogo, cfg: logosCfg.crest, label: 'tournament' }
   ];
   for (const slot of logoSlots) {
-    if (!slot.cfg) continue;
+    if (!slot.cfg || slot.cfg.enabled === false) continue;
     const src = resolveStudioLogoSrc(slot.stateValue, slot.cfg);
     if (!src) continue;
     const scaleFactor = (studioLogoScales[slot.key] || 100) / 100;
@@ -3868,7 +4071,7 @@ async function drawStudioLogos(ctx, logosCfg) {
 }
 
 function drawConfiguredText(ctx, cfg, rawText) {
-  if (!cfg) return;
+  if (!cfg || cfg.enabled === false) return;
   const value = rawText == null ? '' : String(rawText);
   if (cfg.skipIfEmpty && value.trim() === '') return;
   ctx.fillStyle = cfg.color || '#ffffff';
@@ -4234,6 +4437,7 @@ function openEditCurrent() {
       renderSlotTemplateCards();
       syncSelectedCardsInGrid('slotTemplatesGrid', slotSelectedTemplate);
       renderSlotLogoPreviews();
+      renderStudioSocialState('slot', getSelectedSlotDesign());
       goToSlotStudioStage(2);
       overlay.classList.add('show');
     } else {
@@ -4246,6 +4450,9 @@ function openEditCurrent() {
       renderStudioTemplateCards();
       syncSelectedTemplateCards();
       renderStudioLogoPreviews();
+      const currentDesign = getSelectedPointsDesign();
+      renderStudioHeadingState(currentDesign);
+      renderStudioSocialState('ps', currentDesign);
       goToStudioStage(2);
       overlay.classList.add('show');
     } else {

@@ -1066,7 +1066,7 @@
           </div>
 
           <!-- Section 3: Social Media Handles -->
-          <div class="ps-section">
+          <div class="ps-section" id="slotSocialsSection">
             <div class="ps-section-header">
               <span class="ps-step-num">3</span>
               <div>
@@ -1076,7 +1076,11 @@
               </div>
             </div>
 
-            <div class="ps-social-grid">
+            <div class="ps-disabled-notice" id="slotSocialsDisabledNotice" style="display:none;">
+              Social media handles are disabled for this design.
+            </div>
+
+            <div class="ps-social-grid" id="slotSocialsGrid">
               <div class="ps-social-field">
                 <div class="ps-social-label">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2">
@@ -1328,6 +1332,75 @@
           </div>
         </div>
 
+        <!-- CUSTOM PT VIEW (Request Custom PT via Discord or Unlock Hidden Designs with Code) -->
+        <div id="psCustomView" style="display:none;">
+          <div class="ps-stage2-topbar">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="goToStudioStage(1)">
+              &larr; Back to Designs
+            </button>
+          </div>
+
+          <div class="ps-stage1-banner">
+            <div class="ps-stage1-badge">CUSTOM PT</div>
+            <h3 class="ps-stage1-title">Custom Points Table</h3>
+            <p class="ps-stage1-desc">Request your own custom Points Table design or enter your access code to unlock hidden private designs.</p>
+          </div>
+
+          <div class="ps-custom-options-grid">
+            <!-- Option 1: Request a Custom PT -->
+            <div class="ps-custom-option-card">
+              <span class="ps-custom-option-tag">OPTION 1 &bull; NEW CUSTOM PT</span>
+              <h4 class="ps-custom-option-title">Add a Custom PT</h4>
+              <p class="ps-custom-option-desc">
+                Want a custom-designed Points Table for your tournament? DM me on Discord to get your design added.
+              </p>
+              <div class="ps-discord-contact-box">
+                <span>Contact us at Discord &ndash;</span>
+                <a href="https://discord.com/users/1527922311616008202" target="_blank" rel="noopener noreferrer"
+                  class="ps-discord-link" title="DM Swayam on Discord">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.9 4.8C17.5 4.1 16 3.6 14.5 3.3c-.2.4-.4.8-.6 1.3-1.6-.2-3.2-.2-4.8 0-.2-.5-.4-.9-.6-1.3-1.5.3-3 .8-4.4 1.5-2.8 4.2-3.6 8.3-3.2 12.4 1.9 1.4 3.7 2.3 5.4 2.8.4-.6.8-1.2 1.1-1.9-.6-.2-1.2-.5-1.8-.9.2-.1.3-.3.5-.4 3.5 1.6 7.3 1.6 10.8 0 .2.1.3.3.5.4-.6.4-1.2.7-1.8.9.3.7.7 1.3 1.1 1.9 1.7-.5 3.5-1.4 5.4-2.8.5-4.7-.8-8.8-3.1-12.8zM8.5 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2c1.1 0 1.9.9 1.8 2 0 1.1-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2c1.1 0 1.9.9 1.8 2 0 1.1-.8 2-1.8 2z" />
+                  </svg>
+                  <span>Swayam</span>
+                </a>
+              </div>
+              <p class="example" style="margin-top:8px;">Click <strong>Swayam</strong> to open my Discord profile and send a DM.</p>
+            </div>
+
+            <!-- Option 2: Already Added? Enter Access Code -->
+            <div class="ps-custom-option-card">
+              <span class="ps-custom-option-tag">OPTION 2 &bull; PRIVATE ACCESS</span>
+              <h4 class="ps-custom-option-title">Already Added?</h4>
+              <p class="ps-custom-option-desc">
+                Enter the code to access the design.
+              </p>
+              <div class="ps-code-input-row">
+                <input type="text" id="psCustomCodeInput" placeholder="Enter access code..." autocomplete="off"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();unlockHiddenPointsDesign();}">
+                <button type="button" class="btn btn-primary" onclick="unlockHiddenPointsDesign()">Unlock</button>
+              </div>
+              <div class="error-msg" id="psCustomCodeError">Invalid code. Please check your access code and try again.</div>
+              <div class="ps-code-success" id="psCustomCodeSuccess" style="display:none;"></div>
+            </div>
+          </div>
+
+          <div id="psHiddenDesignsWrap" style="display:none; margin-top:22px;">
+            <div class="ps-section-header" style="margin-bottom:14px;">
+              <span class="ps-step-num">✓</span>
+              <div>
+                <h4 class="ps-section-title">Unlocked Hidden Designs</h4>
+                <p class="ps-section-desc">Select your unlocked design below to customize logos, headings, and generate PNG.</p>
+              </div>
+            </div>
+            <div class="ps-templates-grid" id="psHiddenTemplatesGrid"></div>
+          </div>
+
+          <div class="modal-btn-row" style="margin-top:22px; justify-content:space-between;">
+            <button type="button" class="btn btn-secondary" onclick="goToStudioStage(1)">&larr; Back to Designs</button>
+            <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Close</button>
+          </div>
+        </div>
+
         <!-- STAGE 2: CUSTOMIZE LOGOS, HEADINGS, AND SOCIAL DATA -->
         <div id="psStage2" style="display:none;">
           <!-- Top breadcrumb / navigation bar -->
@@ -1498,13 +1571,13 @@
                 </select>
               </div>
 
-              <div class="form-group" style="margin:0;">
+              <div class="form-group" id="psSubHeadingField" style="margin:0;">
                 <label class="field-label">Sub Heading (Centered above main title)</label>
                 <input type="text" id="psSubHeadingInput" placeholder="e.g. DAY 1, SEMI FINALS" value="DAY 1"
                   style="text-transform:uppercase;">
               </div>
 
-              <div class="form-group" style="margin:0; grid-column:1 / -1;">
+              <div class="form-group" id="psMainHeadingField" style="margin:0; grid-column:1 / -1;">
                 <label class="field-label">Main Heading (Centered Big Impact Title)</label>
                 <input type="text" id="psMainHeadingInput" placeholder="e.g. OVERALL STANDINGS"
                   value="OVERALL STANDINGS" style="text-transform:uppercase; font-weight:800;">
@@ -1513,7 +1586,7 @@
           </div>
 
           <!-- Section 3: Social Media Handles -->
-          <div class="ps-section">
+          <div class="ps-section" id="psSocialsSection">
             <div class="ps-section-header">
               <span class="ps-step-num">3</span>
               <div>
@@ -1523,7 +1596,11 @@
               </div>
             </div>
 
-            <div class="ps-social-grid">
+            <div class="ps-disabled-notice" id="psSocialsDisabledNotice" style="display:none;">
+              Social media handles are disabled for this design.
+            </div>
+
+            <div class="ps-social-grid" id="psSocialsGrid">
               <div class="ps-social-field">
                 <div class="ps-social-label">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2">
@@ -1643,6 +1720,7 @@
   <script src="templates.js"></script>
   <script src="design-assets.js"></script>
   <script src="designs.js"></script>
+  <script src="hidden-designs.js"></script>
   <script src="slot-designs.js"></script>
   <script src="script.js"></script>
 

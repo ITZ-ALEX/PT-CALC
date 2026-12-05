@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$folders = @('designs', 'slot-designs')
+$folders = @('designs', 'slot-designs', 'hidden-designs')
 $outFile = Join-Path $root 'design-assets.js'
 
 $mimeMap = @{

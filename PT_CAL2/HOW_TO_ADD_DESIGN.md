@@ -3,6 +3,7 @@
 Both studios are completely data-driven. You never need to edit `index.html`, `script.js`, or `style.css`.
 
 - **Points Table Designs:** images go in `designs/<name>/`, config goes in `designs.js`
+- **Hidden / Code-Locked Points Table Designs:** images go in `hidden-designs/<name>/`, config goes in `hidden-designs.js`
 - **Slot List Designs:** images go in `slot-designs/<name>/`, config goes in `slot-designs.js`
 
 ---
@@ -10,6 +11,7 @@ Both studios are completely data-driven. You never need to edit `index.html`, `s
 ## Step 1: Put Your Images in the Right Folder
 
 - **For a Points Table design:** create `designs/<your_name>/` (e.g. `designs/neon/`)
+- **For a Hidden Points Table design:** create `hidden-designs/<your_name>/` (e.g. `hidden-designs/vip/`)
 - **For a Slot List design:** create `slot-designs/<your_name>/` (e.g. `slot-designs/neon/`)
 
 Put these two images inside that folder:
@@ -48,9 +50,11 @@ Upload your **preview image** to any AI and paste:
 
 ---
 
-## Step 4: Paste Into `designs.js` or `slot-designs.js`
+## Step 4: Paste Into `designs.js`, `hidden-designs.js`, or `slot-designs.js`
 
-1. Open `designs.js` (for Points Table) or `slot-designs.js` (for Slot List).
+1. Open `designs.js` (public Points Table), `hidden-designs.js` (code-locked Points Table), or `slot-designs.js` (Slot List).
 2. Copy one existing design block, add a comma `,` after the previous block, and paste your new block at the end of the array.
 3. Update `id`, `name`, `width`, `height`, `previewImage`, `blankImage`, and your coordinates.
-4. Save and refresh — your new design appears automatically on both desktop and phone!
+   - For **`hidden-designs.js`**, also set `accessCode: 'YOURCODE'` — the design will stay hidden until the user enters that code inside **Custom PT**.
+   - To enable/disable any logo or social handles on a design, set `enabled: true` or `enabled: false` on `logos.left`, `logos.right`, `logos.crest`, and `socials`.
+4. Save and refresh (and run `sync-designs.bat` if opening `index.html` offline via `file://`).

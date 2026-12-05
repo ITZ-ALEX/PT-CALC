@@ -46,9 +46,9 @@ window.POINTS_TABLE_DESIGNS = [
     blankImage: 'designs/vanguard/blank.jpg',
 
     logos: {
-      left: { cx: 66, cy: 62, maxW: 96, maxH: 96, defaultImage: null },
-      right: { cx: 753, cy: 62, maxW: 96, maxH: 96, defaultImage: null },
-      crest: { cx: 409.5, cy: 122, maxW: 340, maxH: 195, defaultImage: null }
+      left: { enabled: true, cx: 66, cy: 62, maxW: 96, maxH: 96, defaultImage: null },
+      right: { enabled: true, cx: 753, cy: 62, maxW: 96, maxH: 96, defaultImage: null },
+      crest: { enabled: true, cx: 409.5, cy: 122, maxW: 340, maxH: 195, defaultImage: null }
     },
 
     headings: {
@@ -110,9 +110,9 @@ window.POINTS_TABLE_DESIGNS = [
     blankImage: 'designs/sand/blank.png',
 
     logos: {
-      left: { cx: 78, cy: 72, maxW: 96, maxH: 96, defaultImage: null },
-      right: { cx: 730, cy: 56, maxW: 120, maxH: 65, defaultImage: null },
-      crest: { cx: 409.5, cy: 96, maxW: 310, maxH: 150, defaultImage: null }
+      left: { enabled: true, cx: 78, cy: 72, maxW: 96, maxH: 96, defaultImage: null },
+      right: { enabled: true, cx: 730, cy: 56, maxW: 120, maxH: 65, defaultImage: null },
+      crest: { enabled: true, cx: 409.5, cy: 96, maxW: 310, maxH: 150, defaultImage: null }
     },
 
     headings: {
@@ -178,9 +178,9 @@ window.POINTS_TABLE_DESIGNS = [
     blankImage: 'designs/void/blank.png',
 
     logos: {
-      left: { cx: 58, cy: 56, maxW: 88, maxH: 88, defaultImage: 'designs/void/wolf.png' },
-      right: { cx: 761, cy: 56, maxW: 88, maxH: 88, defaultImage: 'designs/void/wolf.png' },
-      crest: { cx: 409.5, cy: 122, maxW: 310, maxH: 170, defaultImage: 'designs/void/crest.png' }
+      left: { enabled: true, cx: 58, cy: 56, maxW: 88, maxH: 88, defaultImage: 'designs/void/wolf.png' },
+      right: { enabled: true, cx: 761, cy: 56, maxW: 88, maxH: 88, defaultImage: 'designs/void/wolf.png' },
+      crest: { enabled: true, cx: 409.5, cy: 122, maxW: 310, maxH: 170, defaultImage: 'designs/void/crest.png' }
     },
 
     headings: {
@@ -244,9 +244,9 @@ window.POINTS_TABLE_DESIGNS = [
     blankImage: 'designs/Ascension/blank.png',
 
     logos: {
-      left: { cx: 112, cy: 58, maxW: 80, maxH: 30, defaultImage: null },
-      right: { cx: 699, cy: 58, maxW: 80, maxH: 30, defaultImage: null },
-      crest: { cx: 409.5, cy: 67, maxW: 150, maxH: 60, defaultImage: null }
+      left: { enabled: true, cx: 112, cy: 58, maxW: 80, maxH: 30, defaultImage: null },
+      right: { enabled: true, cx: 699, cy: 58, maxW: 80, maxH: 30, defaultImage: null },
+      crest: { enabled: true, cx: 409.5, cy: 67, maxW: 150, maxH: 60, defaultImage: null }
     },
 
     headings: {
