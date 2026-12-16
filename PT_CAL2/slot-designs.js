@@ -208,5 +208,77 @@ window.SLOT_LIST_DESIGNS = [
       gap: 40,
       patchOverDefault: null
     }
+  },
+
+
+
+
+
+
+  {
+    id: 'frost-slots',
+    name: 'Frost Showdown',
+    badge: '12 Slots',
+    resolutionLabel: '1080 × 1350 HD',
+    width: 1080,
+    height: 1350,
+
+    previewImage: 'slot-designs/frost/preview.png',
+    blankImage: 'slot-designs/frost/blank.png',
+
+    // Symmetric around the table centre (x = 540). Right logo kept clear of the barbed wire (x > 1030)
+    logos: {
+      left:  { cx: 120, cy: 85, maxW: 105, maxH: 112, defaultImage: null },
+      right: { cx: 960, cy: 85, maxW: 105, maxH: 112, defaultImage: null },
+      crest: { cx: 540, cy: 190, maxW: 400, maxH: 230, defaultImage: null }
+    },
+
+    // Free space above the table is y = 0 → 480 (snow cap starts at ~490)
+    headings: {
+      day: {
+        x: 100, y: 352, maxWidth: 420,
+        fontSize: 34, weight: 700, font: 'Poppins',
+        align: 'left', color: '#ffffff', uppercase: true, skipIfEmpty: true
+      },
+      stage: {
+        x: 98, y: 450, maxWidth: 800,
+        fontSize: 100, weight: 700, font: 'Oswald',
+        align: 'left', color: '#ffffff', uppercase: true
+      }
+    },
+
+    slots: {
+      // 'two-column' = Slots 1-6 on left, 7-12 on right (6 rowCenters)
+      layout: 'two-column',
+      maxSlots: 12,
+      // first row = 596, last row = 944, pitch ≈ 69.6
+      rowCenters: [596, 665.5, 735, 804.5, 874, 944],
+      color: '#000000',
+      font: 'Poppins',
+      fontSize: 26,
+      weight: 700,
+      uppercase: true,
+      // Left names start just after the baked-in slot number (ends ~x = 190), stop before the divider (x = 540)
+      left:  { x: 205, maxWidth: 320, align: 'left' },
+      // Right names end before the baked-in slot number box (starts ~x = 884)
+      right: { x: 870, maxWidth: 320, align: 'right' }
+    },
+
+    // Sits inside the light-blue strip at the bottom (y ≈ 1272 → 1350)
+    socials: {
+      enabled: true,
+      y: 1311,
+      centerX: 540,
+      color: '#0d2347',
+      fontSize: 22,
+      weight: 600,
+      font: 'Poppins',
+      iconW: 26,
+      iconH: 26,
+      ytW: 32,
+      ytH: 22,
+      gap: 44,
+      patchOverDefault: null
+    }
   }
 ];

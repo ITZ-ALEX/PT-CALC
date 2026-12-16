@@ -293,5 +293,75 @@ window.POINTS_TABLE_DESIGNS = [
       gap: 36,
       patchOverDefault: null
     }
-  }
+  },
+
+
+
+
+
+
+    {
+    id: 'frost',
+    name: 'Frost Booyah Showdown',
+    badge: '12 Teams',
+    resolutionLabel: '1080 × 1350 HD',
+    width: 1080,
+    height: 1350,
+
+    previewImage: 'designs/frost/preview.png',
+    blankImage: 'designs/frost/blank.png',
+
+    // Usable area is x = 50 → 1005 (barbed wire starts at ~1008), so centre = 527
+    logos: {
+      left:  { enabled: true, cx: 135, cy: 125, maxW: 150, maxH: 150, defaultImage: null },
+      right: { enabled: true, cx: 920, cy: 125, maxW: 150, maxH: 150, defaultImage: null },
+      crest: { enabled: true, cx: 527, cy: 125, maxW: 420, maxH: 190, defaultImage: null }
+    },
+
+    headings: {
+      subHeading: {
+        x: 527, y: 268, maxWidth: 800,
+        fontSize: 30, weight: 800, font: 'Poppins',
+        align: 'center', color: '#ffffff', uppercase: true, skipIfEmpty: false
+      },
+      mainHeading: {
+        x: 527, y: 342, maxWidth: 900,
+        fontSize: 80, weight: 800, font: 'Oswald',
+        align: 'center', color: '#ffffff', uppercase: true
+      }
+    },
+
+    table: {
+      maxTeams: 12,
+      // first row centre = 512, row pitch ≈ 57.8px, last row = 1148
+      rowCenters: [512, 570, 627.5, 685.5, 743, 801, 859, 916.5, 974.5, 1032, 1090, 1148],
+      color: '#0d2347',   // dark navy, since the rows are light blue (white would be unreadable)
+      font: 'Poppins',
+      columns: {
+        rank:   { x: 148, maxWidth: 60,  fontSize: 24, weight: 800, align: 'center' },
+        name:   { x: 345, maxWidth: 330, fontSize: 25, weight: 700, align: 'center', uppercase: true },
+        booyah: { x: 625, maxWidth: 70,  fontSize: 24, weight: 700, align: 'center', hideZero: false },
+        kills:  { x: 724, maxWidth: 70,  fontSize: 24, weight: 700, align: 'center' },  // ELIMS
+        pp:     { x: 819, maxWidth: 70,  fontSize: 24, weight: 700, align: 'center' },  // PLACE
+        total:  { x: 916, maxWidth: 80,  fontSize: 24, weight: 800, align: 'center' }
+      }
+    },
+
+    // Sits inside the light-blue strip at the bottom (y ≈ 1272 → 1350)
+    socials: {
+      enabled: true,
+      y: 1311,
+      centerX: 540,
+      color: '#0d2347',
+      fontSize: 22,
+      weight: 600,
+      font: 'Poppins',
+      iconW: 26,
+      iconH: 26,
+      ytW: 32,
+      ytH: 22,
+      gap: 44,
+      patchOverDefault: null
+    }
+  },
 ];
