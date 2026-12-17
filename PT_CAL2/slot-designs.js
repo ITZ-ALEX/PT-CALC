@@ -280,5 +280,75 @@ window.SLOT_LIST_DESIGNS = [
       gap: 44,
       patchOverDefault: null
     }
+  },
+
+
+
+
+  {
+    id: 'divine-dark-slots',
+    name: 'Divine Weekly Showdown',
+    badge: '12 Slots',
+    resolutionLabel: '1080 × 1350 HD',
+    width: 1080,
+    height: 1350,
+
+    previewImage: 'slot-designs/divine-dark/preview.png',
+    blankImage: 'slot-designs/divine-dark/blank.png',
+
+    // Usable width is x = 95 → 985. Vertical side text sits at x < 50 and x > 1055.
+    logos: {
+      left:  { cx: 150, cy: 110, maxW: 130, maxH: 130, defaultImage: null },
+      right: { cx: 930, cy: 110, maxW: 130, maxH: 130, defaultImage: null },
+      crest: { cx: 540, cy: 150, maxW: 360, maxH: 180, defaultImage: null }
+    },
+
+    // Free area above the table is y = 0 → 490, on a light background, so the text is dark
+    headings: {
+      day: {
+        x: 107, y: 372, maxWidth: 420,
+        fontSize: 32, weight: 700, font: 'Poppins',
+        align: 'left', color: '#111111', uppercase: true, skipIfEmpty: true
+      },
+      stage: {
+        x: 105, y: 465, maxWidth: 800,
+        fontSize: 92, weight: 700, font: 'Oswald',
+        align: 'left', color: '#111111', uppercase: true
+      }
+    },
+
+    slots: {
+      // 'two-column' = Slots 1-6 on left, 7-12 on right (6 rowCenters)
+      layout: 'two-column',
+      maxSlots: 12,
+      // first row = 585, last row = 934, pitch ≈ 69.8
+      rowCenters: [585, 655, 725, 795, 864.5, 934],
+      color: '#ffffff',   // rows are dark grey, so white text
+      font: 'Poppins',
+      fontSize: 26,
+      weight: 700,
+      uppercase: true,
+      // Left names start after the baked-in slot number (ends ~x = 180), stop before the divider (x = 540)
+      left:  { x: 205, maxWidth: 320, align: 'left' },
+      // Right names end before the baked-in slot number (starts ~x = 895), start after the divider
+      right: { x: 875, maxWidth: 320, align: 'right' }
+    },
+
+    // Sits inside the dark strip at the bottom (y ≈ 1242 → 1350)
+    socials: {
+      enabled: true,
+      y: 1296,
+      centerX: 540,
+      color: '#ffffff',
+      fontSize: 22,
+      weight: 600,
+      font: 'Poppins',
+      iconW: 26,
+      iconH: 26,
+      ytW: 32,
+      ytH: 22,
+      gap: 44,
+      patchOverDefault: null
+    }
   }
 ];

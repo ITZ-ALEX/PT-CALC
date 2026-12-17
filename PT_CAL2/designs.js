@@ -364,4 +364,73 @@ window.POINTS_TABLE_DESIGNS = [
       patchOverDefault: null
     }
   },
+
+
+
+
+    {
+    id: 'divine-dark',
+    name: 'Divine Weekly Showdown',
+    badge: '12 Teams',
+    resolutionLabel: '1080 × 1350 HD',
+    width: 1080,
+    height: 1350,
+
+    previewImage: 'designs/divine-dark/preview.png',
+    blankImage: 'designs/divine-dark/blank.png',
+
+    // Usable width is x = 65 → 990. Side vertical text sits at x < 50 and x > 1055.
+    logos: {
+      left:  { enabled: true, cx: 150, cy: 130, maxW: 140, maxH: 140, defaultImage: null },
+      right: { enabled: true, cx: 930, cy: 130, maxW: 140, maxH: 140, defaultImage: null },
+      crest: { enabled: true, cx: 527, cy: 130, maxW: 360, maxH: 170, defaultImage: null }
+    },
+
+    // Free area above the header bar is y = 0 → 440, on a light background, so the text is dark
+    headings: {
+      subHeading: {
+        x: 527, y: 300, maxWidth: 700,
+        fontSize: 28, weight: 800, font: 'Poppins',
+        align: 'center', color: '#111111', uppercase: true, skipIfEmpty: false
+      },
+      mainHeading: {
+        x: 527, y: 392, maxWidth: 800,
+        fontSize: 76, weight: 800, font: 'Oswald',
+        align: 'center', color: '#111111', uppercase: true
+      }
+    },
+
+    table: {
+      maxTeams: 12,
+      // first row centre = 522, last row = 1139, pitch ≈ 56.1px
+      rowCenters: [522, 578, 634, 690.5, 746.5, 802.5, 858.5, 914.5, 971, 1027, 1083, 1139],
+      color: '#ffffff',   // rows are dark grey, so white text
+      font: 'Poppins',
+      columns: {
+        // Rank numbers 01-12 and the crown are baked into the image, so there is no rank column
+        name:   { x: 235, maxWidth: 400, fontSize: 25, weight: 700, align: 'left', uppercase: true },
+        booyah: { x: 620, maxWidth: 70,  fontSize: 24, weight: 700, align: 'center', hideZero: false },
+        kills:  { x: 717, maxWidth: 70,  fontSize: 24, weight: 700, align: 'center' },  // ELIMS
+        pp:     { x: 808, maxWidth: 70,  fontSize: 24, weight: 700, align: 'center' },  // PLACE
+        total:  { x: 912, maxWidth: 80,  fontSize: 24, weight: 800, align: 'center' }
+      }
+    },
+
+    // Sits inside the dark strip at the bottom (y ≈ 1242 → 1350)
+    socials: {
+      enabled: true,
+      y: 1296,
+      centerX: 540,
+      color: '#ffffff',
+      fontSize: 22,
+      weight: 600,
+      font: 'Poppins',
+      iconW: 26,
+      iconH: 26,
+      ytW: 32,
+      ytH: 22,
+      gap: 44,
+      patchOverDefault: null
+    }
+  },
 ];
